@@ -1,0 +1,5698 @@
+{
+  "vipGrants": {
+    "uid:S8uD5c9mY4SVLrK4FijmRpcGI1z1": {
+      "subjectId": "uid:S8uD5c9mY4SVLrK4FijmRpcGI1z1",
+      "plan": "vip_premium_30d",
+      "active": true,
+      "expiresAtMs": 1799188639006,
+      "source": "code",
+      "label": "VIP-30J",
+      "updatedAt": "2026-12-06T22:37:19.006Z"
+    },
+    "phone-admin:+22396158059": {
+      "subjectId": "phone-admin:+22396158059",
+      "plan": "vip_premium_30d",
+      "active": true,
+      "expiresAtMs": 1800561733675,
+      "source": "admin",
+      "label": "ADMIN-PHONE",
+      "updatedAt": "2026-12-22T20:02:13.675Z"
+    },
+    "anon:rm_smoke_test_user": {
+      "subjectId": "anon:rm_smoke_test_user",
+      "plan": "vip_premium_30d",
+      "active": true,
+      "expiresAtMs": 1799442418237,
+      "source": "code",
+      "label": "premium · 30 j",
+      "updatedAt": "2026-12-09T21:06:58.237Z"
+    },
+    "phone:+223:96158059": {
+      "subjectId": "phone:+223:96158059",
+      "plan": "vip_premium_30d",
+      "active": true,
+      "expiresAtMs": 1800561733671,
+      "source": "admin",
+      "label": "ADMIN-PHONE",
+      "updatedAt": "2026-12-22T20:02:13.671Z"
+    },
+    "uid:phone-admin-22396158059": {
+      "subjectId": "uid:phone-admin-22396158059",
+      "plan": "vip_premium_30d",
+      "active": true,
+      "expiresAtMs": 1800561733674,
+      "source": "admin",
+      "label": "ADMIN-PHONE",
+      "updatedAt": "2026-12-22T20:02:13.674Z"
+    }
+  },
+  "extraCodes": [
+    {
+      "id": "code_1796850418229",
+      "codeHash": "a367a21f1442e152168419aca6248315476b0fd30a9f02cf70bddbe906196051",
+      "displayCode": "KENRT2GW",
+      "plan": "premium",
+      "label": "premium · 30 j",
+      "note": "Test client",
+      "durationDays": 30,
+      "active": false,
+      "maxUses": 1,
+      "usedCount": 1,
+      "createdBy": "djinvektor@gmail.com",
+      "createdAt": "2026-12-09T21:06:58.229Z",
+      "redeemedBy": "client.test@example.com"
+    },
+    {
+      "id": "code_1796596600277",
+      "codeHash": "8db753f7ff53c30323f93d317a00700f8f720671c3b4ee9def8f297faf23428f",
+      "label": "VIP-30J",
+      "durationDays": 30,
+      "active": false,
+      "maxUses": 20,
+      "usedCount": 1,
+      "createdBy": "djinphassa7@gmail.com",
+      "createdAt": "2026-12-06T22:36:40.277Z"
+    }
+  ],
+  "bootstrapUsedCount": 0,
+  "paymentRefs": {
+    "wave_YEYY": {
+      "refKey": "wave_YEYY",
+      "provider": "wave",
+      "reference": "Yeyy",
+      "amountFcfa": 15000,
+      "subjectId": "uid:S8uD5c9mY4SVLrK4FijmRpcGI1z1",
+      "email": "djinphassa7@gmail.com",
+      "aiVerdict": "pending_review",
+      "aiConfidence": 99,
+      "aiSummary": "L'image fournie est une capture d'écran d'une application de paris sportifs et ne correspond pas à un reçu de paiement Wave. Aucun des éléments attendus (montant, destinataire ou référence) n'y figure.",
+      "status": "refusé",
+      "createdAt": "2026-12-06T22:35:10.278Z",
+      "updatedAt": "2026-12-06T22:38:46.854Z",
+      "reviewedBy": "djinphassa7@gmail.com",
+      "reviewNote": ""
+    }
+  },
+  "freeQuotas": {
+    "anon:guest": {
+      "windowStartMs": 1796981775405,
+      "matchIds": [
+        778612936,
+        9999992
+      ]
+    },
+    "anon:verify-test": {
+      "windowStartMs": 1796635102763,
+      "matchIds": [
+        999001
+      ]
+    },
+    "anon:test_client_1234": {
+      "windowStartMs": 1796667247525,
+      "matchIds": [
+        999111
+      ]
+    },
+    "anon:rm_test_client_123": {
+      "windowStartMs": 1796816183398,
+      "matchIds": [
+        987654
+      ]
+    },
+    "anon:rm_test_client_456": {
+      "windowStartMs": 1796816247775,
+      "matchIds": [
+        987654
+      ]
+    },
+    "anon:verify_gold_1796902020750": {
+      "windowStartMs": 1796902020782,
+      "matchIds": [
+        778360962
+      ]
+    },
+    "anon:verify-live-standings-1": {
+      "windowStartMs": 1796984833871,
+      "matchIds": [
+        8888123
+      ]
+    },
+    "anon:verify-live-standings-2": {
+      "windowStartMs": 1796984860799,
+      "matchIds": [
+        8888124
+      ]
+    },
+    "anon:verify-daily-quota-1797063625044": {
+      "dateKey": "2026-12-12",
+      "footballMatchIds": [
+        10001,
+        10002
+      ],
+      "basketballMatchIds": [
+        20001
+      ]
+    },
+    "anon:verify_fs_1797065325010": {
+      "dateKey": "2026-12-12",
+      "footballMatchIds": [
+        1001,
+        1002
+      ],
+      "basketballMatchIds": [
+        2001
+      ]
+    },
+    "anon:verify_mci_1797065338972": {
+      "dateKey": "2026-12-12",
+      "footballMatchIds": [
+        9001
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:verify_atl_123": {
+      "dateKey": "2026-12-13",
+      "footballMatchIds": [
+        777001
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:speed-bench-ai-1797153976336": {
+      "dateKey": "2026-12-13",
+      "footballMatchIds": [
+        779215973
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:bench-1797154138098": {
+      "dateKey": "2026-12-13",
+      "footballMatchIds": [
+        779215973
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:verify-risk-test-3": {
+      "dateKey": "2026-12-13",
+      "footballMatchIds": [
+        779247245
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:verify-risk-test-4": {
+      "dateKey": "2026-12-13",
+      "footballMatchIds": [
+        779247245
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:verify-risk-test-5": {
+      "dateKey": "2026-12-13",
+      "footballMatchIds": [
+        779247245
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:verify-risk-test-8": {
+      "dateKey": "2026-12-13",
+      "footballMatchIds": [
+        999123
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:verify-risk-final": {
+      "dateKey": "2026-12-13",
+      "footballMatchIds": [
+        999124
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:test_verify_client": {
+      "dateKey": "2026-12-14",
+      "footballMatchIds": [
+        779637594
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:test_myanmar_1": {
+      "dateKey": "2026-12-19",
+      "footballMatchIds": [
+        789999001
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:verify-multi-engine-1": {
+      "dateKey": "2026-12-19",
+      "footballMatchIds": [
+        780854024
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:verify-multi-engine-2": {
+      "dateKey": "2026-12-19",
+      "footballMatchIds": [
+        780854024
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:verify-multi-engine-3": {
+      "dateKey": "2026-12-19",
+      "footballMatchIds": [
+        780854024
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:diag-claude": {
+      "dateKey": "2026-12-19",
+      "footballMatchIds": [
+        780848364
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:diag-chatgpt": {
+      "dateKey": "2026-12-19",
+      "footballMatchIds": [
+        780848364
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:verify-keys-auto": {
+      "dateKey": "2026-12-19",
+      "footballMatchIds": [
+        780848364
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:verify-keys-claude": {
+      "dateKey": "2026-12-19",
+      "footballMatchIds": [
+        780848364
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:verify-keys-chatgpt": {
+      "dateKey": "2026-12-19",
+      "footballMatchIds": [
+        780848364
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:verify-cc-leeds": {
+      "dateKey": "2026-12-19",
+      "footballMatchIds": [
+        999999001
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:verify-ai-cc-leeds": {
+      "dateKey": "2026-12-19",
+      "footballMatchIds": [
+        999999002
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:test-ai-check": {
+      "dateKey": "2026-12-20",
+      "footballMatchIds": [
+        781192536
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:test-server-engine": {
+      "dateKey": "2026-12-20",
+      "footballMatchIds": [
+        781192536
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:test_verify_client_1": {
+      "dateKey": "2026-12-20",
+      "footballMatchIds": [
+        778609997
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:smoke-test-client": {
+      "dateKey": "2026-12-20",
+      "footballMatchIds": [
+        999111222
+      ],
+      "basketballMatchIds": []
+    },
+    "anon:quota-test-1797793294375": {
+      "dateKey": "2026-12-20",
+      "footballMatchIds": [
+        1001
+      ],
+      "basketballMatchIds": [
+        2001
+      ]
+    }
+  },
+  "autoSignals": {},
+  "signalSlots": {},
+  "signalsAutoUpdateEnabled": false,
+  "couponDailyQuotas": {
+    "anon:test_coupon_client_1796899011888": {
+      "dateKey": "2026-12-10",
+      "used": 2
+    },
+    "anon:verify_coupon_1796899081530": {
+      "dateKey": "2026-12-10",
+      "used": 2
+    },
+    "anon:rm_verify_test_1": {
+      "dateKey": "2026-12-10",
+      "used": 1
+    },
+    "anon:rm_timing_test_1_1796913211961": {
+      "dateKey": "2026-12-10",
+      "used": 1
+    },
+    "anon:rm_timing_test_2_1796913213972": {
+      "dateKey": "2026-12-10",
+      "used": 1
+    },
+    "anon:rm_both_dbg_1796913235": {
+      "dateKey": "2026-12-10",
+      "used": 1
+    }
+  },
+  "generatedCoupons": {
+    "anon:test_coupon_client_1796899011888": [
+      {
+        "id": "cpn_1796899027348_3pkk",
+        "tier": "free",
+        "sportId": 1,
+        "sportLabel": "Football",
+        "analysisScore": 88,
+        "analysisLabel": "Gratuit · Analyse standard (88%)",
+        "totalOdds": 2.35,
+        "combinedConfidence": 88,
+        "marketsSelected": [
+          "1X2"
+        ],
+        "legs": [
+          {
+            "matchId": 778355554,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat d'Inde. Delhi. Premier League",
+            "homeTeam": "Juba Sangha",
+            "awayTeam": "National United",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/fd37e6c45b0097f3d23092051da92da3.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/f83440c2873cf8473ac288566475a226.png",
+            "isLive": true,
+            "minuteText": "45'",
+            "currentScore": "2 - 1",
+            "kickoffUnix": 1796895000,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.64,
+            "confidence": 88,
+            "reason": "Juba Sangha domine largement avec 5 tirs cadrés et 84 attaques, menant logiquement au score face à National United."
+          },
+          {
+            "matchId": 778367800,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat du Cameroun. Femmes",
+            "homeTeam": "Vision Foot (Femmes)",
+            "awayTeam": "Bansoa SA (Women)",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4fc6c3caeab55a84b11c39880f46288d.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/b5488db088bb0354229dfd62f3c3ab48.png",
+            "isLive": true,
+            "minuteText": "5'",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796898600,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.43,
+            "confidence": 88,
+            "reason": "Vision Foot (Femmes) montre une entame de match très active avec plus d'attaques dangereuses que Bansoa SA."
+          }
+        ],
+        "createdAt": "2026-12-10T10:37:07.348Z"
+      },
+      {
+        "id": "cpn_1796899023259_a04m",
+        "tier": "free",
+        "sportId": 1,
+        "sportLabel": "Football",
+        "analysisScore": 88,
+        "analysisLabel": "Gratuit · Analyse standard (88%)",
+        "totalOdds": 2.35,
+        "combinedConfidence": 88,
+        "marketsSelected": [
+          "ALL"
+        ],
+        "legs": [
+          {
+            "matchId": 778355554,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat d'Inde. Delhi. Premier League",
+            "homeTeam": "Juba Sangha",
+            "awayTeam": "National United",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/fd37e6c45b0097f3d23092051da92da3.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/f83440c2873cf8473ac288566475a226.png",
+            "isLive": true,
+            "minuteText": "45'",
+            "currentScore": "2 - 1",
+            "kickoffUnix": 1796895000,
+            "marketCategory": "Équipe 1 (+0.5 buts)",
+            "selection": "Plus de 0.5 buts",
+            "odds": 1.64,
+            "confidence": 90,
+            "reason": "Juba Sangha mène déjà 2-1 à la mi-temps et domine nettement les statistiques avec 5 tirs cadrés, rendant un nouveau but très probable."
+          },
+          {
+            "matchId": 778367800,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat du Cameroun. Femmes",
+            "homeTeam": "Vision Foot (Femmes)",
+            "awayTeam": "Bansoa SA (Women)",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4fc6c3caeab55a84b11c39880f46288d.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/b5488db088bb0354229dfd62f3c3ab48.png",
+            "isLive": true,
+            "minuteText": "5'",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796898600,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.43,
+            "confidence": 85,
+            "reason": "Vision Foot domine l'entame de match avec plus d'attaques dangereuses face à Bansoa SA et justifie son statut de favori."
+          }
+        ],
+        "createdAt": "2026-12-10T10:37:03.259Z"
+      }
+    ],
+    "anon:verify_coupon_1796899081530": [
+      {
+        "id": "cpn_1796899090554_jkk3",
+        "tier": "free",
+        "sportId": 1,
+        "sportLabel": "Football",
+        "analysisScore": 88,
+        "analysisLabel": "Gratuit · Analyse standard (88%)",
+        "totalOdds": 1.46,
+        "combinedConfidence": 88,
+        "marketsSelected": [
+          "ALL"
+        ],
+        "legs": [
+          {
+            "matchId": 778367800,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat du Cameroun. Femmes",
+            "homeTeam": "Vision Foot (Femmes)",
+            "awayTeam": "Bansoa SA (Women)",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4fc6c3caeab55a84b11c39880f46288d.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/b5488db088bb0354229dfd62f3c3ab48.png",
+            "isLive": true,
+            "minuteText": "6'",
+            "currentScore": "1 - 0",
+            "kickoffUnix": 1796898600,
+            "marketCategory": "1ère Mi-temps",
+            "selection": "+0.5 buts 1ère MT",
+            "odds": 1.3,
+            "confidence": 88,
+            "reason": "Vision Foot mène déjà 1-0 après 6 minutes de jeu, démontrant une domination rapide et un potentiel offensif élevé dès la première mi-temps."
+          },
+          {
+            "matchId": 774476893,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Ligue Europa de l'UEFA",
+            "homeTeam": "AZ Alkmaar",
+            "awayTeam": "Sturm Graz",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4224.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/1832.png",
+            "isLive": false,
+            "minuteText": "À venir",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796924700,
+            "marketCategory": "Équipe 1",
+            "selection": "+0.5 buts",
+            "odds": 1.12,
+            "confidence": 88,
+            "reason": "AZ Alkmaar à domicile dispose d'un avantage important et d'un secteur offensif capable de marquer au moins un but face à Sturm Graz."
+          }
+        ],
+        "createdAt": "2026-12-10T10:38:10.554Z"
+      },
+      {
+        "id": "cpn_1796899085409_7slk",
+        "tier": "free",
+        "sportId": 1,
+        "sportLabel": "Football",
+        "analysisScore": 88,
+        "analysisLabel": "Gratuit · Analyse standard (88%)",
+        "totalOdds": 3.05,
+        "combinedConfidence": 88,
+        "marketsSelected": [
+          "1X2",
+          "DOUBLE_CHANCE",
+          "TOTAL_GOALS",
+          "BTTS",
+          "FIRST_HALF",
+          "HOME_GOALS",
+          "AWAY_GOALS",
+          "BTTS_TOTAL",
+          "CORNERS",
+          "YELLOW_CARDS"
+        ],
+        "legs": [
+          {
+            "matchId": 778355554,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat d'Inde. Delhi. Premier League",
+            "homeTeam": "Juba Sangha",
+            "awayTeam": "National United",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/fd37e6c45b0097f3d23092051da92da3.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/f83440c2873cf8473ac288566475a226.png",
+            "isLive": true,
+            "minuteText": "46'",
+            "currentScore": "2 - 1",
+            "kickoffUnix": 1796895000,
+            "marketCategory": "Total Buts",
+            "selection": "Plus de 2.5 buts Élevé",
+            "odds": 1.64,
+            "confidence": 89,
+            "reason": "Le match est déjà à 2-1 à la 46ème minute avec une domination nette de Juba Sangha en attaque."
+          },
+          {
+            "matchId": 778367800,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat du Cameroun. Femmes",
+            "homeTeam": "Vision Foot (Femmes)",
+            "awayTeam": "Bansoa SA (Women)",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4fc6c3caeab55a84b11c39880f46288d.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/b5488db088bb0354229dfd62f3c3ab48.png",
+            "isLive": true,
+            "minuteText": "6'",
+            "currentScore": "1 - 0",
+            "kickoffUnix": 1796898600,
+            "marketCategory": "1ère Mi-temps",
+            "selection": "+0.5 buts 1ère MT",
+            "odds": 1.29,
+            "confidence": 88,
+            "reason": "Vision Foot a déjà ouvert le score très tôt (1-0 à la 6ème minute) et pousse pour aggraver la marque."
+          },
+          {
+            "matchId": 774476893,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Ligue Europa de l'UEFA",
+            "homeTeam": "AZ Alkmaar",
+            "awayTeam": "Sturm Graz",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4224.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/1832.png",
+            "isLive": false,
+            "minuteText": "À venir",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796924700,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.44,
+            "confidence": 88,
+            "reason": "AZ Alkmaar possède un net avantage sur le papier face à Sturm Graz à domicile en Ligue Europa."
+          }
+        ],
+        "createdAt": "2026-12-10T10:38:05.409Z"
+      }
+    ],
+    "uid:phone-admin-22396158059": [
+      {
+        "id": "cpn_1796909879898_a52z",
+        "tier": "vip",
+        "sportId": 1,
+        "sportLabel": "Football",
+        "oddsLevel": "high",
+        "selectedDays": [
+          "2026-12-10"
+        ],
+        "selectedLeagues": [],
+        "analysisScore": 98,
+        "analysisLabel": "VIP · Très bien analysé (98%)",
+        "totalOdds": 21.15,
+        "combinedConfidence": 98,
+        "marketsSelected": [
+          "ALL"
+        ],
+        "legs": [
+          {
+            "matchId": 778391665,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat d'Arabie saoudite de football",
+            "homeTeam": "Abha",
+            "awayTeam": "Al-Riyadh SC",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/8d806157747d0f3bcfc732bc13703af7.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/4d55e9ba495f4fa2da29ce04fe2df77f.png",
+            "isLive": true,
+            "minuteText": "45'",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796905800,
+            "marketCategory": "Total Buts",
+            "selection": "Plus de 1.5 buts",
+            "odds": 1.72,
+            "confidence": 98,
+            "reason": "Abha domine largement aux xG (0.71-0.10) et multiplie les offensives (41 attaques), un but est imminent en seconde période."
+          },
+          {
+            "matchId": 778393619,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "ASEAN Club Championship",
+            "homeTeam": "Hanoi Police",
+            "awayTeam": "Preah Khan Reach Svay Rieng",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/184059dc317a18e5217c5ac0bd065d50.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/a1ba34dffc39fae618c8b204eb6c3378.png",
+            "isLive": true,
+            "minuteText": "48'",
+            "currentScore": "0 - 1",
+            "kickoffUnix": 1796905800,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.94,
+            "confidence": 97,
+            "reason": "Hanoi Police ultra-dominant avec 8 tirs cadrés à 1 contre Svay Rieng, la victoire est solidement en marche."
+          },
+          {
+            "matchId": 778400036,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Coupe d'Ouzbékistan",
+            "homeTeam": "Navbahor Namangan",
+            "awayTeam": "Lokomotiv Tashkent",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/be52d4bbc98dd79d6b3a654e5efcd016.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/07e456cf24b3adda966134e62b718633.png",
+            "isLive": true,
+            "minuteText": "33'",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796907600,
+            "marketCategory": "Double Chance",
+            "selection": "1X",
+            "odds": 1.29,
+            "confidence": 96,
+            "reason": "Navbahor Namangan solide à domicile en Coupe d'Ouzbékistan, le score est vierge mais l'ascendant tactique est présent."
+          },
+          {
+            "matchId": 778400046,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Tunisie. Ligue 1",
+            "homeTeam": "Avenir sportif de La Marsa",
+            "awayTeam": "CS Sfaxien",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/083246c1eb01ff63483414d3edc0b3a8.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/8932fc7b67ede3c2d8bd6c9e9ec31c9c.png",
+            "isLive": true,
+            "minuteText": "37'",
+            "currentScore": "0 - 1",
+            "kickoffUnix": 1796907600,
+            "marketCategory": "1X2",
+            "selection": "2",
+            "odds": 1.54,
+            "confidence": 97,
+            "reason": "CS Sfaxien mène à l'extérieur et gère son avance avec maîtrise tactique face à La Marsa."
+          },
+          {
+            "matchId": 778387966,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Arabie saoudite. Division 2",
+            "homeTeam": "Al Sharq",
+            "awayTeam": "Jubbah",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/1039619.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/1e72459c43004c1b40031a879d30f4d5.png",
+            "isLive": true,
+            "minuteText": "73'",
+            "currentScore": "1 - 0",
+            "kickoffUnix": 1796904300,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.12,
+            "confidence": 98,
+            "reason": "Al Sharq domine outrageusement (94 attaques, 82 dangereuses) et mène logiquement face à Jubbah."
+          },
+          {
+            "matchId": 778389585,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Arabie saoudite. Division 2",
+            "homeTeam": "Al-Washm",
+            "awayTeam": "Al Qous",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/b4a8c93833dae08fa5351b7736e79585.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/76f7600b25b4c5b533c6d364972b5c0a.png",
+            "isLive": true,
+            "minuteText": "71'",
+            "currentScore": "1 - 2",
+            "kickoffUnix": 1796904600,
+            "marketCategory": "Équipe 2",
+            "selection": "+0.5 buts",
+            "odds": 1.54,
+            "confidence": 98,
+            "reason": "Al Qous mène déjà 2-1 à l'extérieur et continue de se procurer des espaces en contre."
+          },
+          {
+            "matchId": 778400047,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Monténégro. Prva Crnogorska League",
+            "homeTeam": "Dečić",
+            "awayTeam": "Arsenal Tivat",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/d7c57d502f5f45f43b6962b6439afd18.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/a5d15b9accfce42aeebeba176843c050.png",
+            "isLive": true,
+            "minuteText": "36'",
+            "currentScore": "2 - 1",
+            "kickoffUnix": 1796907600,
+            "marketCategory": "Total Buts",
+            "selection": "Plus de 2.5 buts",
+            "odds": 1.85,
+            "confidence": 97,
+            "reason": "Déjà 3 buts inscrits (2-1) en première mi-temps entre Dečić et Arsenal Tivat, le festival offensif va se poursuivre."
+          }
+        ],
+        "createdAt": "2026-12-10T13:37:59.898Z"
+      },
+      {
+        "id": "cpn_1796909873106_xioq",
+        "tier": "vip",
+        "sportId": 1,
+        "sportLabel": "Football",
+        "oddsLevel": "low",
+        "selectedDays": [
+          "2026-12-10"
+        ],
+        "selectedLeagues": [
+          "Serie A",
+          "Ligue 1"
+        ],
+        "analysisScore": 98,
+        "analysisLabel": "VIP · Très bien analysé (98%)",
+        "totalOdds": 1.59,
+        "combinedConfidence": 98,
+        "marketsSelected": [
+          "1X2",
+          "DOUBLE_CHANCE"
+        ],
+        "legs": [
+          {
+            "matchId": 776015934,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Angleterre. Ligue 1",
+            "homeTeam": "Leicester City",
+            "awayTeam": "Sheffield Wednesday",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/2024.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/44e7c324ed0d34808559a012f3b29aee.png",
+            "isLive": false,
+            "minuteText": "À venir",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796932800,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.59,
+            "confidence": 98,
+            "reason": "Leicester City dispose d'une supériorité technique et tactique évidente à domicile face à Sheffield Wednesday, confirmée par les analyses pré-match et de forme."
+          }
+        ],
+        "createdAt": "2026-12-10T13:37:53.106Z"
+      },
+      {
+        "id": "cpn_1796899097778_o9rx",
+        "tier": "vip",
+        "sportId": 1,
+        "sportLabel": "Football",
+        "analysisScore": 98,
+        "analysisLabel": "VIP · Très bien analysé (98%)",
+        "totalOdds": 2.47,
+        "combinedConfidence": 98,
+        "marketsSelected": [
+          "1X2",
+          "BTTS_TOTAL",
+          "FIRST_HALF",
+          "CORNERS",
+          "YELLOW_CARDS"
+        ],
+        "legs": [
+          {
+            "matchId": 778367800,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat du Cameroun. Femmes",
+            "homeTeam": "Vision Foot (Femmes)",
+            "awayTeam": "Bansoa SA (Women)",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4fc6c3caeab55a84b11c39880f46288d.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/b5488db088bb0354229dfd62f3c3ab48.png",
+            "isLive": true,
+            "minuteText": "6'",
+            "currentScore": "1 - 0",
+            "kickoffUnix": 1796898600,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.3,
+            "confidence": 98,
+            "reason": "Vision Foot (Femmes) domine largement le début de match avec de nombreuses attaques dangereuses et a déjà ouvert le score à la 6e minute."
+          },
+          {
+            "matchId": 774476893,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Ligue Europa de l'UEFA",
+            "homeTeam": "AZ Alkmaar",
+            "awayTeam": "Sturm Graz",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4224.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/1832.png",
+            "isLive": false,
+            "minuteText": "À venir",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796924700,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.45,
+            "confidence": 98,
+            "reason": "AZ Alkmaar possède une supériorité technique évidente à domicile face à Sturm Graz en Ligue Europa, avec une cote solide à 1.446."
+          },
+          {
+            "matchId": 774484998,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Ligue Europa de l'UEFA",
+            "homeTeam": "Hapoël Beer-Sheva",
+            "awayTeam": "Juventus",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4dac3ce20d64b1e5099c272dbb5a2678.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/3f027d73e83a1b09ade31607258d4250.png",
+            "isLive": false,
+            "minuteText": "À venir",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796924700,
+            "marketCategory": "1X2",
+            "selection": "2",
+            "odds": 1.31,
+            "confidence": 98,
+            "reason": "La Juventus est nettement supérieure sur le papier face à l'Hapoël Beer-Sheva et cherche une victoire indispensable en déplacement."
+          }
+        ],
+        "createdAt": "2026-12-10T10:38:17.778Z"
+      }
+    ],
+    "anon:rm_verify_test_1": [
+      {
+        "id": "cpn_1796912019259_4bd5",
+        "tier": "free",
+        "sportId": 1,
+        "sportLabel": "Football",
+        "oddsLevel": "medium",
+        "selectedDays": [],
+        "selectedLeagues": [],
+        "analysisScore": 88,
+        "analysisLabel": "Gratuit · Analyse standard (88%)",
+        "totalOdds": 3.96,
+        "combinedConfidence": 88,
+        "marketsSelected": [
+          "1X2",
+          "DOUBLE_CHANCE",
+          "TOTAL_GOALS",
+          "BTTS",
+          "FIRST_HALF"
+        ],
+        "legs": [
+          {
+            "matchId": 778391665,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat d'Arabie saoudite de football",
+            "homeTeam": "Abha",
+            "awayTeam": "Al-Riyadh SC",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/8d806157747d0f3bcfc732bc13703af7.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/4d55e9ba495f4fa2da29ce04fe2df77f.png",
+            "isLive": true,
+            "minuteText": "79'",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796905800,
+            "marketCategory": "Double Chance",
+            "selection": "1X",
+            "odds": 1.08,
+            "confidence": 88,
+            "reason": "Abha domine nettement les statistiques aux tirs et attaques face à Al-Riyadh SC et devrait préserver au moins le nul."
+          },
+          {
+            "matchId": 778393619,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "ASEAN Club Championship",
+            "homeTeam": "Hanoi Police",
+            "awayTeam": "Preah Khan Reach Svay Rieng",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/184059dc317a18e5217c5ac0bd065d50.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/a1ba34dffc39fae618c8b204eb6c3378.png",
+            "isLive": true,
+            "minuteText": "83'",
+            "currentScore": "0 - 1",
+            "kickoffUnix": 1796905800,
+            "marketCategory": "1X2",
+            "selection": "2",
+            "odds": 1.66,
+            "confidence": 88,
+            "reason": "Preah Khan Reach mène au score à l'extérieur et contrôle le match face à Hanoi Police."
+          },
+          {
+            "matchId": 778400046,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Tunisie. Ligue 1",
+            "homeTeam": "Avenir sportif de La Marsa",
+            "awayTeam": "CS Sfaxien",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/083246c1eb01ff63483414d3edc0b3a8.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/8932fc7b67ede3c2d8bd6c9e9ec31c9c.png",
+            "isLive": true,
+            "minuteText": "52'",
+            "currentScore": "0 - 1",
+            "kickoffUnix": 1796907600,
+            "marketCategory": "1X2",
+            "selection": "2",
+            "odds": 1.48,
+            "confidence": 88,
+            "reason": "CS Sfaxien mène à l'extérieur et gère bien son avance face à La Marsa."
+          },
+          {
+            "matchId": 778400047,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Monténégro. Prva Crnogorska League",
+            "homeTeam": "Dečić",
+            "awayTeam": "Arsenal Tivat",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/d7c57d502f5f45f43b6962b6439afd18.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/a5d15b9accfce42aeebeba176843c050.png",
+            "isLive": true,
+            "minuteText": "56'",
+            "currentScore": "2 - 1",
+            "kickoffUnix": 1796907600,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.09,
+            "confidence": 88,
+            "reason": "Dečić mène au score et domine largement Arsenal Tivat avec de solides statistiques offensives."
+          },
+          {
+            "matchId": 778400058,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Ouganda. Première Ligue",
+            "homeTeam": "Lugazi",
+            "awayTeam": "Uganda People's Defence Force",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/e62b1c13eefc3bbd23327c0b2dd746e2.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/905223.png",
+            "isLive": true,
+            "minuteText": "55'",
+            "currentScore": "1 - 0",
+            "kickoffUnix": 1796907600,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.37,
+            "confidence": 88,
+            "reason": "Lugazi mène au score à domicile et se montre plus dangereux que l'UPDF."
+          }
+        ],
+        "createdAt": "2026-12-10T14:13:39.259Z"
+      }
+    ],
+    "anon:rm_timing_test_1_1796913211961": [
+      {
+        "id": "cpn_1796913213966_em2h",
+        "tier": "free",
+        "sportId": 1,
+        "sportLabel": "Football",
+        "matchTiming": "upcoming",
+        "oddsLevel": "low",
+        "selectedDays": [],
+        "selectedLeagues": [],
+        "analysisScore": 88,
+        "analysisLabel": "Gratuit · Analyse standard (88%)",
+        "totalOdds": 1.48,
+        "combinedConfidence": 89,
+        "marketsSelected": [
+          "1X2",
+          "DOUBLE_CHANCE",
+          "TOTAL_GOALS"
+        ],
+        "legs": [
+          {
+            "matchId": 774486125,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Ligue Europa de l'UEFA",
+            "homeTeam": "Bournemouth",
+            "awayTeam": "Viktoria Plzen",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/75a114bd51430104bf8ea357f7ce003e.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/2972.png",
+            "isLive": false,
+            "minuteText": "À venir",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796932800,
+            "marketCategory": "Double Chance",
+            "selection": "1X",
+            "odds": 1.08,
+            "confidence": 90,
+            "reason": "Bournemouth est nettement favori à domicile face à Viktoria Plzen."
+          },
+          {
+            "matchId": 774476893,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Ligue Europa de l'UEFA",
+            "homeTeam": "AZ Alkmaar",
+            "awayTeam": "Sturm Graz",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4224.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/1832.png",
+            "isLive": false,
+            "minuteText": "À venir",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796924700,
+            "marketCategory": "Double Chance",
+            "selection": "1X",
+            "odds": 1.13,
+            "confidence": 89,
+            "reason": "AZ Alkmaar possède un net avantage sur sa pelouse face à Sturm Graz."
+          },
+          {
+            "matchId": 774486122,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Ligue Europa de l'UEFA",
+            "homeTeam": "Bayer 04 Leverkusen",
+            "awayTeam": "Besiktas",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/1705962ffbc1e568500d02753d414082.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/5022.png",
+            "isLive": false,
+            "minuteText": "À venir",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796932800,
+            "marketCategory": "Double Chance",
+            "selection": "1X",
+            "odds": 1.12,
+            "confidence": 90,
+            "reason": "Bayer Leverkusen est très solide à domicile contre Besiktas."
+          },
+          {
+            "matchId": 774486138,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Ligue Europa de l'UEFA",
+            "homeTeam": "Real Sociedad",
+            "awayTeam": "S.C.U. Torreense",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/3448.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/0ea9fb9de664a4a9f6e21e32c27be617.png",
+            "isLive": false,
+            "minuteText": "À venir",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796932800,
+            "marketCategory": "Double Chance",
+            "selection": "1X",
+            "odds": 1.08,
+            "confidence": 90,
+            "reason": "Real Sociedad dispose d'un effectif largement supérieur à S.C.U. Torreense."
+          }
+        ],
+        "createdAt": "2026-12-10T14:33:33.966Z"
+      }
+    ],
+    "anon:rm_timing_test_2_1796913213972": [
+      {
+        "id": "cpn_1796913224838_kb29",
+        "tier": "free",
+        "sportId": 1,
+        "sportLabel": "Football",
+        "matchTiming": "live",
+        "oddsLevel": "low",
+        "selectedDays": [],
+        "selectedLeagues": [],
+        "analysisScore": 88,
+        "analysisLabel": "Gratuit · Analyse standard (88%)",
+        "totalOdds": 1.81,
+        "combinedConfidence": 89,
+        "marketsSelected": [
+          "1X2",
+          "DOUBLE_CHANCE",
+          "TOTAL_GOALS"
+        ],
+        "legs": [
+          {
+            "matchId": 778411707,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat d'Inde. Super League",
+            "homeTeam": "Chennaiyin",
+            "awayTeam": "Churchill Brothers",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/117445.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/4843b5b02b86fc2c03daf12e4f177b42.png",
+            "isLive": true,
+            "minuteText": "33'",
+            "currentScore": "1 - 0",
+            "kickoffUnix": 1796911200,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.2,
+            "confidence": 90,
+            "reason": "Chennaiyin mène 1-0 à la 33e minute et domine largement avec 63% de possession et 5 tirs cadrés."
+          },
+          {
+            "matchId": 778416029,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Koweït. Division 1",
+            "homeTeam": "Khaitan",
+            "awayTeam": "Burgan Sports Club",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/5fdd76189995cc8d8fb5eccdb08d750b.PNG",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/94e731bcbf021448c8613039853bca12.png",
+            "isLive": true,
+            "minuteText": "13'",
+            "currentScore": "1 - 0",
+            "kickoffUnix": 1796912400,
+            "marketCategory": "Double Chance",
+            "selection": "1X",
+            "odds": 1.1,
+            "confidence": 90,
+            "reason": "Khaitan mène 1-0 à domicile à la 13e minute et gère bien sa rencontre."
+          },
+          {
+            "matchId": 778400058,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Ouganda. Première Ligue",
+            "homeTeam": "Lugazi",
+            "awayTeam": "Uganda People's Defence Force",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/e62b1c13eefc3bbd23327c0b2dd746e2.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/905223.png",
+            "isLive": true,
+            "minuteText": "75'",
+            "currentScore": "1 - 0",
+            "kickoffUnix": 1796907600,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.2,
+            "confidence": 89,
+            "reason": "Lugazi mène 1-0 à la 75e minute et domine le nombre de tirs cadrés (6-3)."
+          },
+          {
+            "matchId": 778417790,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat des Seychelles",
+            "homeTeam": "Foresters",
+            "awayTeam": "Rovers Cascade",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/05d736a99aa846059a84425c0a5aebf5.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/804df24370f20165ae6149e7676346ac.png",
+            "isLive": true,
+            "minuteText": "1'",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796913000,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.14,
+            "confidence": 90,
+            "reason": "Foresters est largement favori à domicile face à Rovers Cascade dans ce début de match."
+          }
+        ],
+        "createdAt": "2026-12-10T14:33:44.838Z"
+      }
+    ],
+    "anon:rm_both_dbg_1796913235": [
+      {
+        "id": "cpn_1796913237053_92xr",
+        "tier": "free",
+        "sportId": 1,
+        "sportLabel": "Football",
+        "matchTiming": "both",
+        "oddsLevel": "low",
+        "selectedDays": [],
+        "selectedLeagues": [],
+        "analysisScore": 88,
+        "analysisLabel": "Gratuit · Analyse standard (88%)",
+        "totalOdds": 2.74,
+        "combinedConfidence": 89,
+        "marketsSelected": [
+          "1X2",
+          "DOUBLE_CHANCE",
+          "TOTAL_GOALS"
+        ],
+        "legs": [
+          {
+            "matchId": 778411707,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat d'Inde. Super League",
+            "homeTeam": "Chennaiyin",
+            "awayTeam": "Churchill Brothers",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/117445.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/4843b5b02b86fc2c03daf12e4f177b42.png",
+            "isLive": true,
+            "minuteText": "33'",
+            "currentScore": "1 - 0",
+            "kickoffUnix": 1796911200,
+            "marketCategory": "Double Chance",
+            "selection": "1X",
+            "odds": 1.08,
+            "confidence": 90,
+            "reason": "Chennaiyin mène 1-0 à domicile avec 63% de possession et 5 tirs cadrés, la double chance est très solide."
+          },
+          {
+            "matchId": 774476893,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Ligue Europa de l'UEFA",
+            "homeTeam": "AZ Alkmaar",
+            "awayTeam": "Sturm Graz",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4224.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/1832.png",
+            "isLive": false,
+            "minuteText": "À venir",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796924700,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.46,
+            "confidence": 88,
+            "reason": "AZ Alkmaar à domicile dispose d'un net avantage sur le papier face à Sturm Graz en Ligue Europa."
+          },
+          {
+            "matchId": 774476463,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Ligue Europa de l'UEFA",
+            "homeTeam": "Stade Rennais",
+            "awayTeam": "Dinamo Zagreb",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/5298.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/6b4a980311c377564005be941f6d2e95.png",
+            "isLive": false,
+            "minuteText": "À venir",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796924700,
+            "marketCategory": "Double Chance",
+            "selection": "1X",
+            "odds": 1.25,
+            "confidence": 89,
+            "reason": "Le Stade Rennais reçoit le Dinamo Zagreb et est favori pour ne pas perdre cette rencontre à domicile."
+          },
+          {
+            "matchId": 774476476,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Ligue Europa de l'UEFA",
+            "homeTeam": "Olympique de Marseille",
+            "awayTeam": "Celta de Vigo",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/ec8ae7c88d2909d6474152764da1e454.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/fadddef16fb3f0768be2989065e9be6b.png",
+            "isLive": false,
+            "minuteText": "À venir",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1796924700,
+            "marketCategory": "Double Chance",
+            "selection": "1X",
+            "odds": 1.39,
+            "confidence": 87,
+            "reason": "L'Olympique de Marseille à domicile contre le Celta de Vigo a les armes pour s'imposer ou au moins faire match nul."
+          }
+        ],
+        "createdAt": "2026-12-10T14:33:57.053Z"
+      }
+    ],
+    "phone:+223:96158059": [
+      {
+        "id": "cpn_1797280665629_5m2x",
+        "tier": "vip",
+        "sportId": 1,
+        "sportLabel": "Football",
+        "matchTiming": "both",
+        "oddsLevel": "low",
+        "selectedDays": [],
+        "selectedLeagues": [],
+        "analysisScore": 98,
+        "analysisLabel": "VIP · Très bien analysé (98%)",
+        "totalOdds": 2.83,
+        "combinedConfidence": 98,
+        "marketsSelected": [
+          "1X2",
+          "DOUBLE_CHANCE",
+          "TOTAL_GOALS",
+          "BTTS",
+          "FIRST_HALF"
+        ],
+        "legs": [
+          {
+            "matchId": 777680793,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat du Portugal. Segunda Liga",
+            "homeTeam": "Chaves",
+            "awayTeam": "Porto II",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/25359.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/e9e218bbeaa676e5dd448884c3a623a1.png",
+            "isLive": false,
+            "minuteText": "À venir",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1797281100,
+            "marketCategory": "Double Chance",
+            "selection": "1X",
+            "odds": 1.18,
+            "confidence": 98,
+            "reason": "Chaves accueille Porto II avec un statut de favori net et une solide solidité à domicile selon l'analyse pré-match."
+          },
+          {
+            "matchId": 779641486,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Angleterre. Premier League",
+            "homeTeam": "Hull City",
+            "awayTeam": "Tottenham Hotspur",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/715c2f5d95d5a5a03bdb4d4e11bbd696.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/f43494e928135fba48f87940577011ef.png",
+            "isLive": true,
+            "minuteText": "36'",
+            "currentScore": "2 - 0",
+            "kickoffUnix": 1797278400,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.4,
+            "confidence": 98,
+            "reason": "Hull City mène 2-0 à la 36e minute et domine largement les xG (1.02 contre 0.37), la victoire se profile."
+          },
+          {
+            "matchId": 779637594,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Italie. Série A",
+            "homeTeam": "Juventus",
+            "awayTeam": "Monza 1912",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/3f027d73e83a1b09ade31607258d4250.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/2f0d1152e896d9ead623347d79dd9e59.png",
+            "isLive": true,
+            "minuteText": "45'",
+            "currentScore": "1 - 0",
+            "kickoffUnix": 1797277500,
+            "marketCategory": "Double Chance",
+            "selection": "1X",
+            "odds": 1.08,
+            "confidence": 98,
+            "reason": "Juventus mène 1-0 à la mi-temps face à Monza avec un xG largement supérieur (1.06 vs 0.05) garantissant au moins le nul."
+          },
+          {
+            "matchId": 779645674,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Portugal. Primeira Liga",
+            "homeTeam": "Benfica",
+            "awayTeam": "Braga",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4492.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/4498.png",
+            "isLive": true,
+            "minuteText": "21'",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1797279300,
+            "marketCategory": "Double Chance",
+            "selection": "1X",
+            "odds": 1.08,
+            "confidence": 97,
+            "reason": "Benfica domine le match face à Braga avec 61% de possession à la 21e minute, la double chance est extrêmement sûre."
+          },
+          {
+            "matchId": 779539628,
+            "sportId": 1,
+            "sportLabel": "Football",
+            "league": "Championnat du Viêt Nam U19",
+            "homeTeam": "Dak Lak U19",
+            "awayTeam": "Khanh Hoa U19",
+            "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/c2586e7dce4ad3bd3e09962d82fcd15e.png",
+            "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/b508af0d95a578f1fab0048f140324b6.png",
+            "isLive": false,
+            "minuteText": "À venir",
+            "currentScore": "0 - 0",
+            "kickoffUnix": 1797316200,
+            "marketCategory": "1X2",
+            "selection": "1",
+            "odds": 1.47,
+            "confidence": 98,
+            "reason": "Dak Lak U19 est le favori incontesté de cette affiche du championnat du Viêt Nam U19 avec des cotes solides de 1.47."
+          }
+        ],
+        "createdAt": "2026-12-14T20:37:45.629Z"
+      }
+    ]
+  },
+  "phoneAccounts": {},
+  "vipDailyPacks": {},
+  "vipHistoryEntries": {
+    "elite:2026-12-22:pick:779570191": {
+      "id": "elite:2026-12-22:pick:779570191",
+      "dateKey": "2026-12-22",
+      "matchId": 779570191,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Portugal. Primeira Liga",
+      "homeTeam": "Braga",
+      "awayTeam": "Academico de Viseu",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4498.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/26057.png",
+      "kickoffUnix": 1797965100,
+      "marketCategory": "1X2",
+      "selection": "Victoire Braga",
+      "odds": 1.5,
+      "confidence": 66,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:pick:779566626": {
+      "id": "elite:2026-12-22:pick:779566626",
+      "dateKey": "2026-12-22",
+      "matchId": 779566626,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Portugal. Primeira Liga",
+      "homeTeam": "Sporting Clube de Portugal",
+      "awayTeam": "Estoril",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/f562d5c75d1577fe582ffe8540d8b9d1.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/4502.png",
+      "kickoffUnix": 1797972300,
+      "marketCategory": "Handicap",
+      "selection": "Estoril (+2.5)",
+      "odds": 1.64,
+      "confidence": 59,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:pick:781540495": {
+      "id": "elite:2026-12-22:pick:781540495",
+      "dateKey": "2026-12-22",
+      "matchId": 781540495,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Coupe de Turquie",
+      "homeTeam": "Fenerbahçe SK",
+      "awayTeam": "24Erzincanspor",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4b0b41c2fe6a1c2f6a35efc5bd4a41bc.PNG",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/841d041e75203d154d8951d7bf18d024.png",
+      "kickoffUnix": 1797960600,
+      "marketCategory": "1ère mi-temps",
+      "selection": "1ère MT : Plus de 1.5 buts",
+      "odds": 1.75,
+      "confidence": 55,
+      "status": "won",
+      "finalScore": "6 - 1",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": "2026-12-22T19:38:39.870Z",
+      "halfTimeScore": "3 - 1"
+    },
+    "elite:2026-12-22:pick:779804504": {
+      "id": "elite:2026-12-22:pick:779804504",
+      "dateKey": "2026-12-22",
+      "matchId": 779804504,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Championnat du Portugal. Segunda Liga",
+      "homeTeam": "Porto II",
+      "awayTeam": "Sporting Clube de Portugal II",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/e9e218bbeaa676e5dd448884c3a623a1.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/413d8267bd2c7cb7e431743346369d8b.png",
+      "kickoffUnix": 1797962400,
+      "marketCategory": "Les 2 équipes marquent",
+      "selection": "Les 2 équipes marquent : Oui",
+      "odds": 1.59,
+      "confidence": 60,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:pick:781464558": {
+      "id": "elite:2026-12-22:pick:781464558",
+      "dateKey": "2026-12-22",
+      "matchId": 781464558,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Angleterre. Southern Premier League. South",
+      "homeTeam": "Taunton Town",
+      "awayTeam": "Frome Town",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/136138c4fdccd405c26990c4eb706d9e.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/27791.png",
+      "kickoffUnix": 1797968700,
+      "marketCategory": "Les 2 équipes marquent",
+      "selection": "Les 2 équipes marquent : Oui",
+      "odds": 1.41,
+      "confidence": 66,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:pick:775817943": {
+      "id": "elite:2026-12-22:pick:775817943",
+      "dateKey": "2026-12-22",
+      "matchId": 775817943,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Italie. Super Coupe",
+      "homeTeam": "Inter Milan",
+      "awayTeam": "Lazio",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/26e4a6de8e5461081e99ee9feda21a56.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/6f439fa20f7db9ca80186c59b628621e.png",
+      "kickoffUnix": 1797969600,
+      "marketCategory": "Les 2 équipes marquent",
+      "selection": "Les 2 équipes marquent : Oui",
+      "odds": 1.48,
+      "confidence": 64,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:pick:781659201": {
+      "id": "elite:2026-12-22:pick:781659201",
+      "dateKey": "2026-12-22",
+      "matchId": 781659201,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Championnat de Gambie. Division 2",
+      "homeTeam": "Serekunda United",
+      "awayTeam": "Wallidan",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/d6a4761d40a5301fdace4f32afb9f5e7.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/ac396f4281dcba754fb01dd5cf93418f.png",
+      "kickoffUnix": 1797957000,
+      "marketCategory": "Les 2 équipes marquent",
+      "selection": "Les 2 équipes marquent : Non",
+      "odds": 1.41,
+      "confidence": 67,
+      "status": "lost",
+      "finalScore": "1 - 1",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": "2026-12-22T19:38:39.870Z",
+      "halfTimeScore": "0 - 1"
+    },
+    "elite:2026-12-22:pick:781487685": {
+      "id": "elite:2026-12-22:pick:781487685",
+      "dateKey": "2026-12-22",
+      "matchId": 781487685,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Championnat de Gambie. Division 2",
+      "homeTeam": "Wagadou",
+      "awayTeam": "Samger",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/d8b83e36789fd2ce11774b927968a701.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/160745.png",
+      "kickoffUnix": 1797957000,
+      "marketCategory": "Total de buts",
+      "selection": "Moins de 2 buts",
+      "odds": 1.63,
+      "confidence": 57,
+      "status": "won",
+      "finalScore": "0 - 0",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": "2026-12-22T19:38:39.870Z",
+      "halfTimeScore": "0 - 0"
+    },
+    "elite:2026-12-22:pick:779884778": {
+      "id": "elite:2026-12-22:pick:779884778",
+      "dateKey": "2026-12-22",
+      "matchId": 779884778,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Championnat d'Égypte. Première Ligue",
+      "homeTeam": "Banque nationale d'Égypte",
+      "awayTeam": "El Qanah",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/7ff8a55e1bfa605d20c4675143d13f94.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/8de67197fef4dbdcaa3175404efb822d.png",
+      "kickoffUnix": 1797962400,
+      "marketCategory": "Total de buts",
+      "selection": "Moins de 2.5 buts",
+      "odds": 1.61,
+      "confidence": 59,
+      "status": "lost",
+      "finalScore": "2 - 2",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": "2026-12-22T19:58:41.188Z"
+    },
+    "elite:2026-12-22:pick:780157604": {
+      "id": "elite:2026-12-22:pick:780157604",
+      "dateKey": "2026-12-22",
+      "matchId": 780157604,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Championnat d'Égypte. Première Ligue",
+      "homeTeam": "Ghazl El Mahalla",
+      "awayTeam": "Al-Moqaouloun",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/bd53ff547b42a1f48064bb37a575fe4b.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/a0320606000cbe97334f50e6d6f53ebe.png",
+      "kickoffUnix": 1797962400,
+      "marketCategory": "Double chance",
+      "selection": "X2 (Nul ou Al-Moqaouloun)",
+      "odds": 1.22,
+      "confidence": 75,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:pick:780970953": {
+      "id": "elite:2026-12-22:pick:780970953",
+      "dateKey": "2026-12-22",
+      "matchId": 780970953,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Angleterre. Football League Trophy",
+      "homeTeam": "Barnet",
+      "awayTeam": "Leicester City",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/2146.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/2024.png",
+      "kickoffUnix": 1797966000,
+      "marketCategory": "1X2",
+      "selection": "Victoire Leicester City",
+      "odds": 1.57,
+      "confidence": 60,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:pick:780972467": {
+      "id": "elite:2026-12-22:pick:780972467",
+      "dateKey": "2026-12-22",
+      "matchId": 780972467,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Angleterre. Football League Trophy",
+      "homeTeam": "Notts County",
+      "awayTeam": "Blackpool",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/2080.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/2b7cd1d942a74d860aa1060e217ab4f2.png",
+      "kickoffUnix": 1797966000,
+      "marketCategory": "Les 2 équipes marquent",
+      "selection": "Les 2 équipes marquent : Oui",
+      "odds": 1.61,
+      "confidence": 59,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:pick:780964331": {
+      "id": "elite:2026-12-22:pick:780964331",
+      "dateKey": "2026-12-22",
+      "matchId": 780964331,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Angleterre. Ligue 1",
+      "homeTeam": "Mansfield Town",
+      "awayTeam": "Leyton Orient",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/20201.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/2078.png",
+      "kickoffUnix": 1797968700,
+      "marketCategory": "Total de buts",
+      "selection": "Plus de 2.5 buts",
+      "odds": 1.6,
+      "confidence": 60,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:pick:781649508": {
+      "id": "elite:2026-12-22:pick:781649508",
+      "dateKey": "2026-12-22",
+      "matchId": 781649508,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Angleterre. Velocity Cup",
+      "homeTeam": "Cheshunt",
+      "awayTeam": "Wingate & Finchley F.C.",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/5fa52f5e2b1720a30d2fcc3059ea8762.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/b61cf6da89d4c1a2b7a52fc19329b3e8.png",
+      "kickoffUnix": 1797968700,
+      "marketCategory": "Les 2 équipes marquent",
+      "selection": "Les 2 équipes marquent : Oui",
+      "odds": 1.38,
+      "confidence": 68,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:pick:781470784": {
+      "id": "elite:2026-12-22:pick:781470784",
+      "dateKey": "2026-12-22",
+      "matchId": 781470784,
+      "sportId": 1,
+      "category": "elite",
+      "categoryLabel": "VIP Élite",
+      "league": "Championnat d'Angleterre. Division 1 Sud. Sud",
+      "homeTeam": "Falmouth Town",
+      "awayTeam": "Bristol Manor Farm",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/f271b89ef6a93b7f101a5615e13d2ea5.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/427701.png",
+      "kickoffUnix": 1797968700,
+      "marketCategory": "Total de buts",
+      "selection": "Plus de 2.5 buts",
+      "odds": 1.53,
+      "confidence": 62,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:ht00:781659201": {
+      "id": "elite:2026-12-22:ht00:781659201",
+      "dateKey": "2026-12-22",
+      "matchId": 781659201,
+      "sportId": 1,
+      "category": "first_half",
+      "categoryLabel": "1ère MT 0 - 0",
+      "league": "Championnat de Gambie. Division 2",
+      "homeTeam": "Serekunda United",
+      "awayTeam": "Wallidan",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/d6a4761d40a5301fdace4f32afb9f5e7.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/ac396f4281dcba754fb01dd5cf93418f.png",
+      "kickoffUnix": 1797957000,
+      "marketCategory": "1ère Mi-temps Score Exact",
+      "selection": "0 - 0",
+      "odds": 1.94,
+      "confidence": 48,
+      "status": "lost",
+      "finalScore": "1 - 1",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": "2026-12-22T19:38:39.870Z",
+      "halfTimeScore": "0 - 1"
+    },
+    "elite:2026-12-22:ht00:781455238": {
+      "id": "elite:2026-12-22:ht00:781455238",
+      "dateKey": "2026-12-22",
+      "matchId": 781455238,
+      "sportId": 1,
+      "category": "first_half",
+      "categoryLabel": "1ère MT",
+      "league": "Algérie. Ligue 1",
+      "homeTeam": "CR Belouizdad",
+      "awayTeam": "JS Kabylie",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/3a580a92759c0434690088377f014fc9.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/4c64ec539079a3eeae5ea5323bf1c8d3.png",
+      "kickoffUnix": 1797966000,
+      "marketCategory": "1ère Mi-temps Score Exact",
+      "selection": "0 - 0",
+      "odds": 2.21,
+      "confidence": 42,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:ht00:781487685": {
+      "id": "elite:2026-12-22:ht00:781487685",
+      "dateKey": "2026-12-22",
+      "matchId": 781487685,
+      "sportId": 1,
+      "category": "first_half",
+      "categoryLabel": "1ère MT 0 - 0",
+      "league": "Championnat de Gambie. Division 2",
+      "homeTeam": "Wagadou",
+      "awayTeam": "Samger",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/d8b83e36789fd2ce11774b927968a701.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/160745.png",
+      "kickoffUnix": 1797957000,
+      "marketCategory": "1ère Mi-temps Score Exact",
+      "selection": "0 - 0",
+      "odds": 2.23,
+      "confidence": 42,
+      "status": "won",
+      "finalScore": "0 - 0",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": "2026-12-22T19:38:39.870Z",
+      "halfTimeScore": "0 - 0"
+    },
+    "elite:2026-12-22:exact:779804504": {
+      "id": "elite:2026-12-22:exact:779804504",
+      "dateKey": "2026-12-22",
+      "matchId": 779804504,
+      "sportId": 1,
+      "category": "exact",
+      "categoryLabel": "Score Exact",
+      "league": "Championnat du Portugal. Segunda Liga",
+      "homeTeam": "Porto II",
+      "awayTeam": "Sporting Clube de Portugal II",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/e9e218bbeaa676e5dd448884c3a623a1.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/413d8267bd2c7cb7e431743346369d8b.png",
+      "kickoffUnix": 1797962400,
+      "marketCategory": "Score Exact (2 Scores)",
+      "selection": "1 - 2",
+      "secondarySelection": "2 - 1",
+      "odds": 7,
+      "confidence": 13,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:exact:781470784": {
+      "id": "elite:2026-12-22:exact:781470784",
+      "dateKey": "2026-12-22",
+      "matchId": 781470784,
+      "sportId": 1,
+      "category": "exact",
+      "categoryLabel": "Score Exact",
+      "league": "Championnat d'Angleterre. Division 1 Sud. Sud",
+      "homeTeam": "Falmouth Town",
+      "awayTeam": "Bristol Manor Farm",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/f271b89ef6a93b7f101a5615e13d2ea5.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/427701.png",
+      "kickoffUnix": 1797968700,
+      "marketCategory": "Score Exact (2 Scores)",
+      "selection": "2 - 1",
+      "secondarySelection": "3 - 1",
+      "odds": 7.5,
+      "confidence": 12,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:yc:779570191": {
+      "id": "elite:2026-12-22:yc:779570191",
+      "dateKey": "2026-12-22",
+      "matchId": 779570191,
+      "sportId": 1,
+      "category": "yellow_cards",
+      "categoryLabel": "Cartons Jaunes",
+      "league": "Portugal. Primeira Liga",
+      "homeTeam": "Braga",
+      "awayTeam": "Academico de Viseu",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4498.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/26057.png",
+      "kickoffUnix": 1797965100,
+      "marketCategory": "Cartons Jaunes (+/-)",
+      "selection": "Moins de 5",
+      "odds": 1.74,
+      "confidence": 55,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:yc:779884778": {
+      "id": "elite:2026-12-22:yc:779884778",
+      "dateKey": "2026-12-22",
+      "matchId": 779884778,
+      "sportId": 1,
+      "category": "yellow_cards",
+      "categoryLabel": "Cartons Jaunes",
+      "league": "Championnat d'Égypte. Première Ligue",
+      "homeTeam": "Banque nationale d'Égypte",
+      "awayTeam": "El Qanah",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/7ff8a55e1bfa605d20c4675143d13f94.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/8de67197fef4dbdcaa3175404efb822d.png",
+      "kickoffUnix": 1797962400,
+      "marketCategory": "Cartons Jaunes (+/-)",
+      "selection": "Plus de 3.5",
+      "odds": 1.7,
+      "confidence": 58,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:fouls:781540495": {
+      "id": "elite:2026-12-22:fouls:781540495",
+      "dateKey": "2026-12-22",
+      "matchId": 781540495,
+      "sportId": 1,
+      "category": "fouls",
+      "categoryLabel": "Fautes",
+      "league": "Coupe de Turquie",
+      "homeTeam": "Fenerbahçe SK",
+      "awayTeam": "24Erzincanspor",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4b0b41c2fe6a1c2f6a35efc5bd4a41bc.PNG",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/841d041e75203d154d8951d7bf18d024.png",
+      "kickoffUnix": 1797960600,
+      "marketCategory": "Fautes (+/-)",
+      "selection": "Plus de 21.5",
+      "odds": 1.66,
+      "confidence": 66,
+      "status": "won",
+      "finalScore": "6 - 1 (22 fautes)",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": "2026-12-22T19:57:13.616Z",
+      "halfTimeScore": "3 - 1"
+    },
+    "elite:2026-12-22:corners:775817943": {
+      "id": "elite:2026-12-22:corners:775817943",
+      "dateKey": "2026-12-22",
+      "matchId": 775817943,
+      "sportId": 1,
+      "category": "corners",
+      "categoryLabel": "Corners",
+      "league": "Italie. Super Coupe",
+      "homeTeam": "Inter Milan",
+      "awayTeam": "Lazio",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/26e4a6de8e5461081e99ee9feda21a56.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/6f439fa20f7db9ca80186c59b628621e.png",
+      "kickoffUnix": 1797969600,
+      "marketCategory": "Corners (+/-)",
+      "selection": "Moins de 10.5",
+      "odds": 1.76,
+      "confidence": 69,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    },
+    "elite:2026-12-22:corners:780157604": {
+      "id": "elite:2026-12-22:corners:780157604",
+      "dateKey": "2026-12-22",
+      "matchId": 780157604,
+      "sportId": 1,
+      "category": "corners",
+      "categoryLabel": "Corners",
+      "league": "Championnat d'Égypte. Première Ligue",
+      "homeTeam": "Ghazl El Mahalla",
+      "awayTeam": "Al-Moqaouloun",
+      "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/bd53ff547b42a1f48064bb37a575fe4b.png",
+      "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/a0320606000cbe97334f50e6d6f53ebe.png",
+      "kickoffUnix": 1797962400,
+      "marketCategory": "Corners (+/-)",
+      "selection": "Plus de 8.5",
+      "odds": 1.75,
+      "confidence": 63,
+      "status": "pending",
+      "finalScore": "",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "settledAt": null
+    }
+  },
+  "freeDailyPicks": {
+    "2026-12-17": {
+      "version": 1,
+      "dateKey": "2026-12-17",
+      "generatedAt": "2026-12-17T14:08:31.170Z",
+      "footballPicks": [
+        {
+          "matchId": 780283486,
+          "sportId": 1,
+          "sportLabel": "Football",
+          "league": "Koweït. Division 1",
+          "homeTeam": "Al Shamiya",
+          "awayTeam": "Khaitan",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/121e1dc6e2bb462de4890957909d5263.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/5fdd76189995cc8d8fb5eccdb08d750b.PNG",
+          "homeImages": [
+            "121e1dc6e2bb462de4890957909d5263.png"
+          ],
+          "awayImages": [
+            "5fdd76189995cc8d8fb5eccdb08d750b.PNG"
+          ],
+          "kickoffUnix": 1797517500,
+          "isLive": false,
+          "marketCategory": "Total Buts",
+          "selection": "Plus de 3.5 buts",
+          "odds": 2.12,
+          "confidence": 83,
+          "rationale": "Profil offensif élevé des deux équipes selon la ligne de buts 1xBet.",
+          "rawMatch": {
+            "I": 780283486,
+            "SI": 1,
+            "SN": "Football",
+            "L": "Koweït. Division 1",
+            "LE": "Kuwait. Division 1",
+            "O1": "Al Shamiya",
+            "O2": "Khaitan",
+            "O1E": "Al Shamiya",
+            "O2E": "Khaitan",
+            "O1IMG": [
+              "121e1dc6e2bb462de4890957909d5263.png"
+            ],
+            "O2IMG": [
+              "5fdd76189995cc8d8fb5eccdb08d750b.PNG"
+            ],
+            "S": 1797517500,
+            "WP": {
+              "P1": 0.14,
+              "P2": 0.66,
+              "PX": 0.2
+            },
+            "E": [
+              {
+                "T": 6,
+                "C": 1.048,
+                "CV": "1.048",
+                "G": 8
+              },
+              {
+                "T": 5,
+                "C": 1.104,
+                "CV": "1.104",
+                "G": 8
+              },
+              {
+                "T": 3,
+                "C": 1.36,
+                "CV": "1.36",
+                "G": 1
+              },
+              {
+                "T": 11,
+                "P": 0.5,
+                "C": 1.5,
+                "CV": "1.5",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 180,
+                "C": 1.59,
+                "CV": "1.59",
+                "G": 19
+              },
+              {
+                "T": 10,
+                "P": 3.5,
+                "C": 1.615,
+                "CV": "1.615",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 14,
+                "P": 2.5,
+                "C": 1.62,
+                "CV": "1.62",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 7,
+                "P": 1.5,
+                "C": 1.63,
+                "CV": "1.63",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 3828,
+                "P": 3.25,
+                "C": 1.75,
+                "CV": "1.75",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 3829,
+                "P": 1.25,
+                "C": 1.81,
+                "CV": "1.81",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 3830,
+                "P": -1.25,
+                "C": 1.81,
+                "CV": "1.81",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 3827,
+                "P": 3.25,
+                "C": 1.88,
+                "CV": "1.88",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 8,
+                "P": -1.5,
+                "C": 2.03,
+                "CV": "2.03",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 9,
+                "P": 3.5,
+                "C": 2.12,
+                "CV": "2.12",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 13,
+                "P": 2.5,
+                "C": 2.15,
+                "CV": "2.15",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 181,
+                "C": 2.171,
+                "CV": "2.171",
+                "G": 19
+              },
+              {
+                "T": 12,
+                "P": 0.5,
+                "C": 2.4,
+                "CV": "2.4",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 4,
+                "C": 2.63,
+                "CV": "2.63",
+                "G": 8
+              },
+              {
+                "T": 2,
+                "C": 4.65,
+                "CV": "4.65",
+                "G": 1
+              },
+              {
+                "T": 1,
+                "C": 6.29,
+                "CV": "6.29",
+                "G": 1
+              }
+            ]
+          }
+        },
+        {
+          "matchId": 780186309,
+          "sportId": 1,
+          "sportLabel": "Football",
+          "league": "Cameroun. Elite One",
+          "homeTeam": "Gazelle FA",
+          "awayTeam": "Aigle Royal Menoua",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/be1d886e339442e6e0decf3816d57749.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/7bccf5d7ed50ae7d88dcdb4466bb602d.png",
+          "homeImages": [
+            "be1d886e339442e6e0decf3816d57749.png"
+          ],
+          "awayImages": [
+            "7bccf5d7ed50ae7d88dcdb4466bb602d.png"
+          ],
+          "kickoffUnix": 1797517800,
+          "isLive": false,
+          "marketCategory": "1X2",
+          "selection": "Victoire Gazelle FA",
+          "odds": 1.45,
+          "confidence": 86,
+          "rationale": "Avantage domicile et dynamique favorable confirmée par les cotes 1xBet du jour.",
+          "rawMatch": {
+            "I": 780186309,
+            "SI": 1,
+            "SN": "Football",
+            "L": "Cameroun. Elite One",
+            "LE": "Cameroon. Elite One",
+            "O1": "Gazelle FA",
+            "O2": "Aigle Royal Menoua",
+            "O1E": "Gazelle FA",
+            "O2E": "Aigle Royal Menoua",
+            "O1IMG": [
+              "be1d886e339442e6e0decf3816d57749.png"
+            ],
+            "O2IMG": [
+              "7bccf5d7ed50ae7d88dcdb4466bb602d.png"
+            ],
+            "S": 1797517800,
+            "WP": {
+              "P1": 0.62,
+              "P2": 0.14,
+              "PX": 0.24
+            },
+            "E": [
+              {
+                "T": 4,
+                "C": 1.049,
+                "CV": "1.049",
+                "G": 8
+              },
+              {
+                "T": 5,
+                "C": 1.161,
+                "CV": "1.161",
+                "G": 8
+              },
+              {
+                "T": 1,
+                "C": 1.45,
+                "CV": "1.45",
+                "G": 1
+              },
+              {
+                "T": 8,
+                "P": 1.5,
+                "C": 1.48,
+                "CV": "1.48",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 3829,
+                "P": -0.75,
+                "C": 1.58,
+                "CV": "1.58",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 11,
+                "P": 1.5,
+                "C": 1.61,
+                "CV": "1.61",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 13,
+                "P": 0.5,
+                "C": 1.62,
+                "CV": "1.62",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 3828,
+                "P": 2.75,
+                "C": 1.72,
+                "CV": "1.72",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 9,
+                "P": 2.5,
+                "C": 1.75,
+                "CV": "1.75",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 181,
+                "C": 1.829,
+                "CV": "1.829",
+                "G": 19
+              },
+              {
+                "T": 180,
+                "C": 1.84,
+                "CV": "1.84",
+                "G": 19
+              },
+              {
+                "T": 3827,
+                "P": 2.75,
+                "C": 1.909,
+                "CV": "1.909",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 10,
+                "P": 2.5,
+                "C": 1.93,
+                "CV": "1.93",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 3830,
+                "P": 0.75,
+                "C": 2.12,
+                "CV": "2.12",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 14,
+                "P": 0.5,
+                "C": 2.13,
+                "CV": "2.13",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 12,
+                "P": 1.5,
+                "C": 2.17,
+                "CV": "2.17",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 7,
+                "P": -1.5,
+                "C": 2.33,
+                "CV": "2.33",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 6,
+                "C": 2.35,
+                "CV": "2.35",
+                "G": 8
+              },
+              {
+                "T": 2,
+                "C": 3.85,
+                "CV": "3.85",
+                "G": 1
+              },
+              {
+                "T": 3,
+                "C": 6.26,
+                "CV": "6.26",
+                "G": 1
+              }
+            ]
+          }
+        }
+      ],
+      "basketballPick": {
+        "matchId": 780347341,
+        "sportId": 3,
+        "sportLabel": "Basketball",
+        "league": "Championnat d'Angola. Femmes",
+        "homeTeam": "Cidade Do Kilamba (Women)",
+        "awayTeam": "Nucleo Desportivo LabombaInter (Femmes)",
+        "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/7cc7556e807a3ba90cdb3f98cc995395.png",
+        "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/ee86ae84c4553b5e93a957f2b3b3cea4.png",
+        "homeImages": [
+          "7cc7556e807a3ba90cdb3f98cc995395.png"
+        ],
+        "awayImages": [
+          "ee86ae84c4553b5e93a957f2b3b3cea4.png"
+        ],
+        "kickoffUnix": 1797517800,
+        "isLive": false,
+        "marketCategory": "Total Points",
+        "selection": "Plus de 101.5 points",
+        "odds": 1.82,
+        "confidence": 82,
+        "rationale": "Cadence offensive élevée attendue autour de la ligne de points 1xBet.",
+        "rawMatch": {
+          "I": 780347341,
+          "SI": 3,
+          "SN": "Basketball",
+          "L": "Championnat d'Angola. Femmes",
+          "LE": "Angola Championship. Women",
+          "O1": "Cidade Do Kilamba (Women)",
+          "O2": "Nucleo Desportivo LabombaInter (Femmes)",
+          "O1E": "Cidade Do Kilamba (Women)",
+          "O2E": "Nucleo Desportivo LabombaInter (Women)",
+          "O1IMG": [
+            "7cc7556e807a3ba90cdb3f98cc995395.png"
+          ],
+          "O2IMG": [
+            "ee86ae84c4553b5e93a957f2b3b3cea4.png"
+          ],
+          "S": 1797517800,
+          "WP": {
+            "P1": 0.77,
+            "P2": 0.23
+          },
+          "E": [
+            {
+              "T": 401,
+              "C": 1.2,
+              "CV": "1.2",
+              "G": 101
+            },
+            {
+              "T": 3653,
+              "C": 1.21,
+              "CV": "1.21",
+              "G": 2766
+            },
+            {
+              "T": 8,
+              "P": 9.5,
+              "C": 1.76,
+              "CV": "1.76",
+              "G": 2,
+              "CE": 1
+            },
+            {
+              "T": 9,
+              "P": 101.5,
+              "C": 1.82,
+              "CV": "1.82",
+              "G": 17,
+              "CE": 1
+            },
+            {
+              "T": 10,
+              "P": 101.5,
+              "C": 1.82,
+              "CV": "1.82",
+              "G": 17,
+              "CE": 1
+            },
+            {
+              "T": 7,
+              "P": -9.5,
+              "C": 1.86,
+              "CV": "1.86",
+              "G": 2,
+              "CE": 1
+            },
+            {
+              "T": 402,
+              "C": 3.94,
+              "CV": "3.94",
+              "G": 101
+            },
+            {
+              "T": 3655,
+              "C": 4.33,
+              "CV": "4.33",
+              "G": 2766
+            },
+            {
+              "T": 3654,
+              "C": 15,
+              "CV": "15",
+              "G": 2766
+            }
+          ]
+        }
+      }
+    },
+    "2026-12-18": {
+      "version": 1,
+      "dateKey": "2026-12-18",
+      "generatedAt": "2026-12-18T19:28:46.075Z",
+      "footballPicks": [
+        {
+          "matchId": 780040582,
+          "sportId": 1,
+          "sportLabel": "Football",
+          "league": "Angleterre. Southern Premier League. South",
+          "homeTeam": "Berkhamsted",
+          "awayTeam": "Malvern Town",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/282f65245d03363938719cb1296664b7.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/acf7e81a1b22e8857c49647cc5994ce9.png",
+          "homeImages": [
+            "282f65245d03363938719cb1296664b7.png"
+          ],
+          "awayImages": [
+            "acf7e81a1b22e8857c49647cc5994ce9.png"
+          ],
+          "kickoffUnix": 1797623100,
+          "isLive": false,
+          "marketCategory": "1X2",
+          "selection": "1",
+          "odds": 1.43,
+          "confidence": 70,
+          "rationale": "Berkhamsted dispose d'un avantage net à domicile face à Malvern Town avec une cote solide de 1.43, reflétant une supériorité logique.",
+          "rawMatch": {
+            "I": 780040582,
+            "SI": 1,
+            "SN": "Football",
+            "L": "Angleterre. Southern Premier League. South",
+            "LE": "England. Southern Premier League. South",
+            "O1": "Berkhamsted",
+            "O2": "Malvern Town",
+            "O1E": "Berkhamsted",
+            "O2E": "Malvern Town",
+            "O1IMG": [
+              "282f65245d03363938719cb1296664b7.png"
+            ],
+            "O2IMG": [
+              "acf7e81a1b22e8857c49647cc5994ce9.png"
+            ],
+            "S": 1797623100,
+            "WP": {
+              "P1": 0.63,
+              "P2": 0.17,
+              "PX": 0.2
+            },
+            "E": [
+              {
+                "T": 4,
+                "C": 1.081,
+                "CV": "1.081",
+                "G": 8
+              },
+              {
+                "T": 5,
+                "C": 1.112,
+                "CV": "1.112",
+                "G": 8
+              },
+              {
+                "T": 13,
+                "P": 0.5,
+                "C": 1.42,
+                "CV": "1.42",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 1,
+                "C": 1.43,
+                "CV": "1.43",
+                "G": 1
+              },
+              {
+                "T": 180,
+                "C": 1.46,
+                "CV": "1.46",
+                "G": 19
+              },
+              {
+                "T": 3829,
+                "P": -0.75,
+                "C": 1.533,
+                "CV": "1.533",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 8,
+                "P": 1.5,
+                "C": 1.56,
+                "CV": "1.56",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 3828,
+                "P": 3.75,
+                "C": 1.58,
+                "CV": "1.58",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 12,
+                "P": 2.5,
+                "C": 1.65,
+                "CV": "1.65",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 10,
+                "P": 3.5,
+                "C": 1.76,
+                "CV": "1.76",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 9,
+                "P": 3.5,
+                "C": 1.92,
+                "CV": "1.92",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 11,
+                "P": 2.5,
+                "C": 2.1,
+                "CV": "2.1",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 3827,
+                "P": 3.75,
+                "C": 2.12,
+                "CV": "2.12",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 7,
+                "P": -1.5,
+                "C": 2.15,
+                "CV": "2.15",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 3830,
+                "P": 0.75,
+                "C": 2.21,
+                "CV": "2.21",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 6,
+                "C": 2.4,
+                "CV": "2.4",
+                "G": 8
+              },
+              {
+                "T": 181,
+                "C": 2.464,
+                "CV": "2.464",
+                "G": 19
+              },
+              {
+                "T": 14,
+                "P": 0.5,
+                "C": 2.65,
+                "CV": "2.65",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 2,
+                "C": 4.5,
+                "CV": "4.5",
+                "G": 1
+              },
+              {
+                "T": 3,
+                "C": 5.33,
+                "CV": "5.33",
+                "G": 1
+              }
+            ]
+          }
+        },
+        {
+          "matchId": 779833158,
+          "sportId": 1,
+          "sportLabel": "Football",
+          "league": "Championnat du Pays de Galles. Championnat. Nord",
+          "homeTeam": "Bangor 1876",
+          "awayTeam": "Holyhead Hotspur",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/7aea869e8373579eeecdff1830a62fae.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/c9a703b06f64e699abadc87344a382c6.png",
+          "homeImages": [
+            "7aea869e8373579eeecdff1830a62fae.png"
+          ],
+          "awayImages": [
+            "c9a703b06f64e699abadc87344a382c6.png"
+          ],
+          "kickoffUnix": 1797623100,
+          "isLive": false,
+          "marketCategory": "1X2",
+          "selection": "1",
+          "odds": 1.38,
+          "confidence": 70,
+          "rationale": "Bangor 1876 part largement favori à domicile contre Holyhead Hotspur dans ce championnat gallois, la cote de 1.38 offre une belle sécurité.",
+          "rawMatch": {
+            "I": 779833158,
+            "SI": 1,
+            "SN": "Football",
+            "L": "Championnat du Pays de Galles. Championnat. Nord",
+            "LE": "Wales. Championship. North",
+            "O1": "Bangor 1876",
+            "O2": "Holyhead Hotspur",
+            "O1E": "Bangor 1876",
+            "O2E": "Holyhead Hotspur",
+            "O1IMG": [
+              "7aea869e8373579eeecdff1830a62fae.png"
+            ],
+            "O2IMG": [
+              "c9a703b06f64e699abadc87344a382c6.png"
+            ],
+            "S": 1797623100,
+            "WP": {
+              "P1": 0.65,
+              "P2": 0.16,
+              "PX": 0.19
+            },
+            "E": [
+              {
+                "T": 4,
+                "C": 1.063,
+                "CV": "1.063",
+                "G": 8
+              },
+              {
+                "T": 5,
+                "C": 1.101,
+                "CV": "1.101",
+                "G": 8
+              },
+              {
+                "T": 1,
+                "C": 1.38,
+                "CV": "1.38",
+                "G": 1
+              },
+              {
+                "T": 13,
+                "P": 0.5,
+                "C": 1.4,
+                "CV": "1.4",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 180,
+                "C": 1.47,
+                "CV": "1.47",
+                "G": 19
+              },
+              {
+                "T": 3830,
+                "P": 1.75,
+                "C": 1.48,
+                "CV": "1.48",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 8,
+                "P": 1.5,
+                "C": 1.63,
+                "CV": "1.63",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 3827,
+                "P": 3.25,
+                "C": 1.68,
+                "CV": "1.68",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 12,
+                "P": 2.5,
+                "C": 1.75,
+                "CV": "1.75",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 10,
+                "P": 3.5,
+                "C": 1.79,
+                "CV": "1.79",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 9,
+                "P": 3.5,
+                "C": 1.88,
+                "CV": "1.88",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 11,
+                "P": 2.5,
+                "C": 1.95,
+                "CV": "1.95",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 3828,
+                "P": 3.25,
+                "C": 1.96,
+                "CV": "1.96",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 7,
+                "P": -1.5,
+                "C": 2.03,
+                "CV": "2.03",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 3829,
+                "P": -1.75,
+                "C": 2.33,
+                "CV": "2.33",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 181,
+                "C": 2.442,
+                "CV": "2.442",
+                "G": 19
+              },
+              {
+                "T": 6,
+                "C": 2.56,
+                "CV": "2.56",
+                "G": 8
+              },
+              {
+                "T": 14,
+                "P": 0.5,
+                "C": 2.65,
+                "CV": "2.65",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 2,
+                "C": 4.7,
+                "CV": "4.7",
+                "G": 1
+              },
+              {
+                "T": 3,
+                "C": 5.81,
+                "CV": "5.81",
+                "G": 1
+              }
+            ]
+          }
+        }
+      ],
+      "basketballPick": {
+        "matchId": 780001881,
+        "sportId": 3,
+        "sportLabel": "Basketball",
+        "league": "Euroligue",
+        "homeTeam": "Barcelone",
+        "awayTeam": "Virtus Granarolo Bologna",
+        "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/6290.png",
+        "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/6326.png",
+        "homeImages": [
+          "6290.png"
+        ],
+        "awayImages": [
+          "6326.png"
+        ],
+        "kickoffUnix": 1797623100,
+        "isLive": false,
+        "marketCategory": "Total",
+        "selection": "Total Moins (179.5)",
+        "odds": 1.87,
+        "confidence": 70,
+        "rationale": "Le match d'Euroligue entre Barcelone et la Virtus Bologne s'annonce tactique avec des défenses resserrées, rendant le under sur la ligne de 179.5 très probable.",
+        "rawMatch": {
+          "I": 780001881,
+          "SI": 3,
+          "SN": "Basketball",
+          "L": "Euroligue",
+          "LE": "Euroleague",
+          "O1": "Barcelone",
+          "O2": "Virtus Granarolo Bologna",
+          "O1E": "Barcelona",
+          "O2E": "Virtus Granarolo Bologna",
+          "O1IMG": [
+            "6290.png"
+          ],
+          "O2IMG": [
+            "6326.png"
+          ],
+          "S": 1797623100,
+          "WP": {
+            "P1": 0.63,
+            "P2": 0.37
+          },
+          "E": [
+            {
+              "T": 401,
+              "C": 1.539,
+              "CV": "1.539",
+              "G": 101
+            },
+            {
+              "T": 3653,
+              "C": 1.616,
+              "CV": "1.616",
+              "G": 2766
+            },
+            {
+              "T": 12,
+              "P": 92.5,
+              "C": 1.81,
+              "CV": "1.81",
+              "G": 15,
+              "CE": 1
+            },
+            {
+              "T": 13,
+              "P": 87.5,
+              "C": 1.81,
+              "CV": "1.81",
+              "G": 62,
+              "CE": 1
+            },
+            {
+              "T": 8,
+              "P": 4.5,
+              "C": 1.845,
+              "CV": "1.845",
+              "G": 2,
+              "CE": 1
+            },
+            {
+              "T": 10,
+              "P": 179.5,
+              "C": 1.865,
+              "CV": "1.865",
+              "G": 17,
+              "CE": 1
+            },
+            {
+              "T": 9,
+              "P": 179.5,
+              "C": 1.875,
+              "CV": "1.875",
+              "G": 17,
+              "CE": 1
+            },
+            {
+              "T": 7,
+              "P": -4.5,
+              "C": 1.895,
+              "CV": "1.895",
+              "G": 2,
+              "CE": 1
+            },
+            {
+              "T": 11,
+              "P": 92.5,
+              "C": 1.91,
+              "CV": "1.91",
+              "G": 15,
+              "CE": 1
+            },
+            {
+              "T": 14,
+              "P": 87.5,
+              "C": 1.91,
+              "CV": "1.91",
+              "G": 62,
+              "CE": 1
+            },
+            {
+              "T": 402,
+              "C": 2.588,
+              "CV": "2.588",
+              "G": 101
+            },
+            {
+              "T": 3655,
+              "C": 2.815,
+              "CV": "2.815",
+              "G": 2766
+            },
+            {
+              "T": 3654,
+              "C": 16,
+              "CV": "16",
+              "G": 2766
+            }
+          ]
+        }
+      }
+    },
+    "2026-12-19": {
+      "version": 1,
+      "dateKey": "2026-12-19",
+      "generatedAt": "2026-12-19T09:06:27.656Z",
+      "footballPicks": [
+        {
+          "matchId": 780583389,
+          "sportId": 1,
+          "sportLabel": "Football",
+          "league": "Turquie. 2. Lig",
+          "homeTeam": "Mus Spor",
+          "awayTeam": "Sanliurfaspor",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/116147cdddacbde26fd140ea2df2883f.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/5080.png",
+          "homeImages": [
+            "116147cdddacbde26fd140ea2df2883f.png"
+          ],
+          "awayImages": [
+            "5080.png"
+          ],
+          "kickoffUnix": 1797674400,
+          "isLive": false,
+          "marketCategory": "1X2",
+          "selection": "Mus Spor",
+          "odds": 1.5,
+          "confidence": 82,
+          "rationale": "Mus Spor possède la cote la plus basse et la plus nette de la sélection football du jour (1.50 contre 4.96 pour Sanliurfaspor). À domicile en 2. Lig turque, l'équipe part nettement favorite.",
+          "rawMatch": {
+            "I": 780583389,
+            "SI": 1,
+            "SN": "Football",
+            "L": "Turquie. 2. Lig",
+            "LE": "Turkey. TFF 2. Lig",
+            "O1": "Mus Spor",
+            "O2": "Sanliurfaspor",
+            "O1E": "Mus Spor",
+            "O2E": "Sanliurfaspor",
+            "O1IMG": [
+              "116147cdddacbde26fd140ea2df2883f.png"
+            ],
+            "O2IMG": [
+              "5080.png"
+            ],
+            "S": 1797674400,
+            "WP": {
+              "P1": 0.6,
+              "P2": 0.18,
+              "PX": 0.22
+            },
+            "E": [
+              {
+                "T": 4,
+                "C": 1.098,
+                "CV": "1.098",
+                "G": 8
+              },
+              {
+                "T": 5,
+                "C": 1.136,
+                "CV": "1.136",
+                "G": 8
+              },
+              {
+                "T": 13,
+                "P": 0.5,
+                "C": 1.36,
+                "CV": "1.36",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 8,
+                "P": 1.5,
+                "C": 1.46,
+                "CV": "1.46",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 12,
+                "P": 2.5,
+                "C": 1.48,
+                "CV": "1.48",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 1,
+                "C": 1.5,
+                "CV": "1.5",
+                "G": 1
+              },
+              {
+                "T": 180,
+                "C": 1.55,
+                "CV": "1.55",
+                "G": 19
+              },
+              {
+                "T": 10,
+                "P": 3.5,
+                "C": 1.56,
+                "CV": "1.56",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 3829,
+                "P": -0.75,
+                "C": 1.64,
+                "CV": "1.64",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 3828,
+                "P": 3.25,
+                "C": 1.67,
+                "CV": "1.67",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 3827,
+                "P": 3.25,
+                "C": 1.98,
+                "CV": "1.98",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 3830,
+                "P": 0.75,
+                "C": 2.02,
+                "CV": "2.02",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 9,
+                "P": 3.5,
+                "C": 2.22,
+                "CV": "2.22",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 6,
+                "C": 2.23,
+                "CV": "2.23",
+                "G": 8
+              },
+              {
+                "T": 181,
+                "C": 2.245,
+                "CV": "2.245",
+                "G": 19
+              },
+              {
+                "T": 7,
+                "P": -1.5,
+                "C": 2.375,
+                "CV": "2.375",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 11,
+                "P": 2.5,
+                "C": 2.38,
+                "CV": "2.38",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 14,
+                "P": 0.5,
+                "C": 2.75,
+                "CV": "2.75",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 2,
+                "C": 4.15,
+                "CV": "4.15",
+                "G": 1
+              },
+              {
+                "T": 3,
+                "C": 4.96,
+                "CV": "4.96",
+                "G": 1
+              }
+            ]
+          }
+        },
+        {
+          "matchId": 780370528,
+          "sportId": 1,
+          "sportLabel": "Football",
+          "league": "Turquie. TFF 3. Ligue",
+          "homeTeam": "Kucukcekmece Sinopspor",
+          "awayTeam": "Orduspor 1967",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/62957d8083d27e92a996c1f0014cf711.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/0a8c53939bd9b45283798fe7d7427b66.png",
+          "homeImages": [
+            "62957d8083d27e92a996c1f0014cf711.png"
+          ],
+          "awayImages": [
+            "0a8c53939bd9b45283798fe7d7427b66.png"
+          ],
+          "kickoffUnix": 1797674400,
+          "isLive": false,
+          "marketCategory": "1X2",
+          "selection": "Kucukcekmece Sinopspor",
+          "odds": 1.51,
+          "confidence": 80,
+          "rationale": "Grand favori à domicile face à Orduspor 1967 (cote à 5.88 pour l'extérieur), Kucukcekmece Sinopspor présente une opportunité très claire et sécurisée en TFF 3. Ligue.",
+          "rawMatch": {
+            "I": 780370528,
+            "SI": 1,
+            "SN": "Football",
+            "L": "Turquie. TFF 3. Ligue",
+            "LE": "Turkey. TFF 3. Lig",
+            "O1": "Kucukcekmece Sinopspor",
+            "O2": "Orduspor 1967",
+            "O1E": "Kucukcekmece Sinopspor",
+            "O2E": "Orduspor 1967",
+            "O1IMG": [
+              "62957d8083d27e92a996c1f0014cf711.png"
+            ],
+            "O2IMG": [
+              "0a8c53939bd9b45283798fe7d7427b66.png"
+            ],
+            "S": 1797674400,
+            "WP": {
+              "P1": 0.6,
+              "P2": 0.15,
+              "PX": 0.25
+            },
+            "E": [
+              {
+                "T": 4,
+                "C": 1.061,
+                "CV": "1.061",
+                "G": 8
+              },
+              {
+                "T": 5,
+                "C": 1.183,
+                "CV": "1.183",
+                "G": 8
+              },
+              {
+                "T": 8,
+                "P": 1.5,
+                "C": 1.45,
+                "CV": "1.45",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 1,
+                "C": 1.51,
+                "CV": "1.51",
+                "G": 1
+              },
+              {
+                "T": 13,
+                "P": 0.5,
+                "C": 1.52,
+                "CV": "1.52",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 11,
+                "P": 1.5,
+                "C": 1.56,
+                "CV": "1.56",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 3830,
+                "P": 1.25,
+                "C": 1.57,
+                "CV": "1.57",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 9,
+                "P": 2.5,
+                "C": 1.7,
+                "CV": "1.7",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 180,
+                "C": 1.75,
+                "CV": "1.75",
+                "G": 19
+              },
+              {
+                "T": 3828,
+                "P": 2.75,
+                "C": 1.77,
+                "CV": "1.77",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 3827,
+                "P": 2.75,
+                "C": 1.85,
+                "CV": "1.85",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 181,
+                "C": 1.932,
+                "CV": "1.932",
+                "G": 19
+              },
+              {
+                "T": 10,
+                "P": 2.5,
+                "C": 1.99,
+                "CV": "1.99",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 3829,
+                "P": -1.25,
+                "C": 2.14,
+                "CV": "2.14",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 6,
+                "C": 2.2,
+                "CV": "2.2",
+                "G": 8
+              },
+              {
+                "T": 12,
+                "P": 1.5,
+                "C": 2.2,
+                "CV": "2.2",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 14,
+                "P": 0.5,
+                "C": 2.27,
+                "CV": "2.27",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 7,
+                "P": -1.5,
+                "C": 2.41,
+                "CV": "2.41",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 2,
+                "C": 3.62,
+                "CV": "3.62",
+                "G": 1
+              },
+              {
+                "T": 3,
+                "C": 5.88,
+                "CV": "5.88",
+                "G": 1
+              }
+            ]
+          }
+        }
+      ],
+      "basketballPick": {
+        "matchId": 780752976,
+        "sportId": 3,
+        "sportLabel": "Basketball",
+        "league": "Turquie. Super Ligi. Femmes",
+        "homeTeam": "Cimsa CBK Mersin (Femmes)",
+        "awayTeam": "Botas SK (Femmes)",
+        "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/0d8cd2a5216f1c29f8d68b546418b754.png",
+        "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/11619.png",
+        "homeImages": [
+          "0d8cd2a5216f1c29f8d68b546418b754.png"
+        ],
+        "awayImages": [
+          "11619.png"
+        ],
+        "kickoffUnix": 1797678000,
+        "isLive": false,
+        "marketCategory": "Total",
+        "selection": "Plus de 148.5 points",
+        "odds": 1.72,
+        "confidence": 75,
+        "rationale": "En Super Ligi féminine de Turquie, l'affiche entre Cimsa CBK Mersin et Botas SK offre un seuil de points très abordable (148.5) avec un léger avantage statistique sur le Over (cote à 1.716).",
+        "rawMatch": {
+          "I": 780752976,
+          "SI": 3,
+          "SN": "Basketball",
+          "L": "Turquie. Super Ligi. Femmes",
+          "LE": "Turkey. Super League. Women",
+          "O1": "Cimsa CBK Mersin (Femmes)",
+          "O2": "Botas SK (Femmes)",
+          "O1E": "Cimsa CBK Mersin (Women)",
+          "O2E": "Botas SK (Women)",
+          "O1IMG": [
+            "0d8cd2a5216f1c29f8d68b546418b754.png"
+          ],
+          "O2IMG": [
+            "11619.png"
+          ],
+          "S": 1797678000,
+          "WP": {
+            "P1": 0.8,
+            "P2": 0.2
+          },
+          "E": [
+            {
+              "T": 401,
+              "C": 1.146,
+              "CV": "1.146",
+              "G": 101
+            },
+            {
+              "T": 3653,
+              "C": 1.154,
+              "CV": "1.154",
+              "G": 2766
+            },
+            {
+              "T": 13,
+              "P": 68.5,
+              "C": 1.672,
+              "CV": "1.672",
+              "G": 62,
+              "CE": 1
+            },
+            {
+              "T": 11,
+              "P": 79.5,
+              "C": 1.688,
+              "CV": "1.688",
+              "G": 15,
+              "CE": 1
+            },
+            {
+              "T": 9,
+              "P": 148.5,
+              "C": 1.716,
+              "CV": "1.716",
+              "G": 17,
+              "CE": 1
+            },
+            {
+              "T": 3827,
+              "P": 147.75,
+              "C": 1.722,
+              "CV": "1.722",
+              "G": 99,
+              "CE": 1
+            },
+            {
+              "T": 7,
+              "P": -10.5,
+              "C": 1.724,
+              "CV": "1.724",
+              "G": 2,
+              "CE": 1
+            },
+            {
+              "T": 12,
+              "P": 79.5,
+              "C": 1.757,
+              "CV": "1.757",
+              "G": 15,
+              "CE": 1
+            },
+            {
+              "T": 14,
+              "P": 68.5,
+              "C": 1.776,
+              "CV": "1.776",
+              "G": 62,
+              "CE": 1
+            },
+            {
+              "T": 10,
+              "P": 148.5,
+              "C": 1.778,
+              "CV": "1.778",
+              "G": 17,
+              "CE": 1
+            },
+            {
+              "T": 8,
+              "P": 10.5,
+              "C": 1.807,
+              "CV": "1.807",
+              "G": 2,
+              "CE": 1
+            },
+            {
+              "T": 3828,
+              "P": 147.75,
+              "C": 1.908,
+              "CV": "1.908",
+              "G": 99,
+              "CE": 1
+            },
+            {
+              "T": 402,
+              "C": 4.5,
+              "CV": "4.5",
+              "G": 101
+            },
+            {
+              "T": 3655,
+              "C": 5.05,
+              "CV": "5.05",
+              "G": 2766
+            },
+            {
+              "T": 3654,
+              "C": 17,
+              "CV": "17",
+              "G": 2766
+            }
+          ]
+        }
+      }
+    },
+    "2026-12-20": {
+      "version": 2,
+      "dateKey": "2026-12-20",
+      "generatedAt": "2026-12-20T19:01:26.555Z",
+      "footballPicks": [
+        {
+          "matchId": 779417557,
+          "sportId": 1,
+          "sportLabel": "Football",
+          "league": "Espagne. Division 2",
+          "homeTeam": "Castellon",
+          "awayTeam": "Granada",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/44d36a68c5fe37eb11a2170881c878a9.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/3472.png",
+          "homeImages": [
+            "44d36a68c5fe37eb11a2170881c878a9.png"
+          ],
+          "awayImages": [
+            "3472.png"
+          ],
+          "kickoffUnix": 1797796800,
+          "isLive": false,
+          "marketCategory": "Résultat du match",
+          "selection": "Castellon",
+          "odds": 1.41,
+          "confidence": 70,
+          "rationale": "Castellon joue à domicile contre Granada et dispose d'une cote solide de 1.412 pour s'imposer, ce qui en fait le choix le plus fiable de la journée en football.",
+          "rawMatch": {
+            "I": 779417557,
+            "SI": 1,
+            "SN": "Football",
+            "L": "Espagne. Division 2",
+            "LE": "Spain. Segunda Division",
+            "O1": "Castellon",
+            "O2": "Granada",
+            "O1E": "Castellon",
+            "O2E": "Granada",
+            "O1IMG": [
+              "44d36a68c5fe37eb11a2170881c878a9.png"
+            ],
+            "O2IMG": [
+              "3472.png"
+            ],
+            "S": 1797796800,
+            "WP": {
+              "P1": 0.68,
+              "P2": 0.13,
+              "PX": 0.19
+            },
+            "E": [
+              {
+                "T": 4,
+                "C": 1.091,
+                "CV": "1.091",
+                "G": 8
+              },
+              {
+                "T": 5,
+                "C": 1.185,
+                "CV": "1.185",
+                "G": 8
+              },
+              {
+                "T": 1,
+                "C": 1.412,
+                "CV": "1.412",
+                "G": 1
+              },
+              {
+                "T": 11,
+                "P": 1.5,
+                "C": 1.48,
+                "CV": "1.48",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 9,
+                "P": 2.5,
+                "C": 1.643,
+                "CV": "1.643",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 13,
+                "P": 0.5,
+                "C": 1.67,
+                "CV": "1.67",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 8,
+                "P": 1.5,
+                "C": 1.744,
+                "CV": "1.744",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 3827,
+                "P": 2.75,
+                "C": 1.793,
+                "CV": "1.793",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 180,
+                "C": 1.81,
+                "CV": "1.81",
+                "G": 19
+              },
+              {
+                "T": 3829,
+                "P": -1.25,
+                "C": 1.894,
+                "CV": "1.894",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 181,
+                "C": 1.895,
+                "CV": "1.895",
+                "G": 19
+              },
+              {
+                "T": 3830,
+                "P": 1.25,
+                "C": 1.947,
+                "CV": "1.947",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 14,
+                "P": 0.5,
+                "C": 2.05,
+                "CV": "2.05",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 3828,
+                "P": 2.75,
+                "C": 2.066,
+                "CV": "2.066",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 7,
+                "P": -1.5,
+                "C": 2.136,
+                "CV": "2.136",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 10,
+                "P": 2.5,
+                "C": 2.31,
+                "CV": "2.31",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 12,
+                "P": 1.5,
+                "C": 2.46,
+                "CV": "2.46",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 6,
+                "C": 2.95,
+                "CV": "2.95",
+                "G": 8
+              },
+              {
+                "T": 2,
+                "C": 4.92,
+                "CV": "4.92",
+                "G": 1
+              },
+              {
+                "T": 3,
+                "C": 7.65,
+                "CV": "7.65",
+                "G": 1
+              }
+            ]
+          }
+        }
+      ],
+      "basketballPick": {
+        "matchId": 781099098,
+        "sportId": 3,
+        "sportLabel": "Basketball",
+        "league": "NBA",
+        "homeTeam": "Brooklyn Nets",
+        "awayTeam": "Wizards de Washington",
+        "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/teamdefault.png",
+        "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/teamdefault.png",
+        "homeImages": [
+          "teamdefault.png"
+        ],
+        "awayImages": [
+          "teamdefault.png"
+        ],
+        "kickoffUnix": 1797796800,
+        "isLive": false,
+        "marketCategory": "Total de points",
+        "selection": "Plus de 222.5",
+        "odds": 1.93,
+        "confidence": 70,
+        "rationale": "Le match NBA entre les Brooklyn Nets et les Wizards de Washington offre une belle opportunité sur le marché des totaux de points avec un profil offensif prononcé des deux équipes.",
+        "rawMatch": {
+          "I": 781099098,
+          "SI": 3,
+          "SN": "Basketball",
+          "L": "NBA",
+          "LE": "NBA",
+          "O1": "Brooklyn Nets",
+          "O2": "Wizards de Washington",
+          "O1E": "Brooklyn Nets",
+          "O2E": "Washington Wizards",
+          "O1IMG": [
+            "teamdefault.png"
+          ],
+          "O2IMG": [
+            "teamdefault.png"
+          ],
+          "S": 1797796800,
+          "WP": {
+            "P1": 0.56,
+            "P2": 0.44
+          },
+          "E": [
+            {
+              "T": 401,
+              "C": 1.72,
+              "CV": "1.72",
+              "G": 101
+            },
+            {
+              "T": 3653,
+              "C": 1.776,
+              "CV": "1.776",
+              "G": 2766
+            },
+            {
+              "T": 12,
+              "P": 112.5,
+              "C": 1.82,
+              "CV": "1.82",
+              "G": 15,
+              "CE": 1
+            },
+            {
+              "T": 13,
+              "P": 109.5,
+              "C": 1.83,
+              "CV": "1.83",
+              "G": 62,
+              "CE": 1
+            },
+            {
+              "T": 11,
+              "P": 112.5,
+              "C": 1.9,
+              "CV": "1.9",
+              "G": 15,
+              "CE": 1
+            },
+            {
+              "T": 14,
+              "P": 109.5,
+              "C": 1.9,
+              "CV": "1.9",
+              "G": 62,
+              "CE": 1
+            },
+            {
+              "T": 8,
+              "P": 2.5,
+              "C": 1.915,
+              "CV": "1.915",
+              "G": 2,
+              "CE": 1
+            },
+            {
+              "T": 9,
+              "P": 222.5,
+              "C": 1.93,
+              "CV": "1.93",
+              "G": 17,
+              "CE": 1
+            },
+            {
+              "T": 10,
+              "P": 222.5,
+              "C": 1.93,
+              "CV": "1.93",
+              "G": 17,
+              "CE": 1
+            },
+            {
+              "T": 7,
+              "P": -2.5,
+              "C": 1.945,
+              "CV": "1.945",
+              "G": 2,
+              "CE": 1
+            },
+            {
+              "T": 402,
+              "C": 2.198,
+              "CV": "2.198",
+              "G": 101
+            },
+            {
+              "T": 3655,
+              "C": 2.323,
+              "CV": "2.323",
+              "G": 2766
+            },
+            {
+              "T": 3654,
+              "C": 15,
+              "CV": "15",
+              "G": 2766
+            }
+          ]
+        }
+      }
+    },
+    "2026-12-21": {
+      "version": 2,
+      "dateKey": "2026-12-21",
+      "generatedAt": "2026-12-21T09:45:54.603Z",
+      "footballPicks": [
+        {
+          "matchId": 781256491,
+          "sportId": 1,
+          "sportLabel": "Football",
+          "league": "Maldives. Première Ligue",
+          "homeTeam": "New Radiant",
+          "awayTeam": "Buru Sports Club",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/30903.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/d8ae267bc5baaae3a93ef962f59f3def.png",
+          "homeImages": [
+            "30903.png"
+          ],
+          "awayImages": [
+            "d8ae267bc5baaae3a93ef962f59f3def.png"
+          ],
+          "kickoffUnix": 1797850200,
+          "isLive": false,
+          "marketCategory": "1X2",
+          "selection": "1 (New Radiant)",
+          "odds": 1.35,
+          "confidence": 85,
+          "rationale": "New Radiant est largement favori à domicile face à Buru Sports Club, comme l'indiquent les cotes très déséquilibrées (1.35 contre 6.51). C'est le match offrant la plus grande sécurité apparente sur la grille du jour.",
+          "rawMatch": {
+            "I": 781256491,
+            "SI": 1,
+            "SN": "Football",
+            "L": "Maldives. Première Ligue",
+            "LE": "Maldives. Premier League",
+            "O1": "New Radiant",
+            "O2": "Buru Sports Club",
+            "O1E": "New Radiant",
+            "O2E": "Buru Sports Club",
+            "O1IMG": [
+              "30903.png"
+            ],
+            "O2IMG": [
+              "d8ae267bc5baaae3a93ef962f59f3def.png"
+            ],
+            "S": 1797850200,
+            "WP": {
+              "P1": 0.67,
+              "P2": 0.14,
+              "PX": 0.19
+            },
+            "E": [
+              {
+                "T": 4,
+                "C": 1.042,
+                "CV": "1.042",
+                "G": 8
+              },
+              {
+                "T": 5,
+                "C": 1.104,
+                "CV": "1.104",
+                "G": 8
+              },
+              {
+                "T": 1,
+                "C": 1.35,
+                "CV": "1.35",
+                "G": 1
+              },
+              {
+                "T": 14,
+                "P": 1.5,
+                "C": 1.36,
+                "CV": "1.36",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 180,
+                "C": 1.46,
+                "CV": "1.46",
+                "G": 19
+              },
+              {
+                "T": 3828,
+                "P": 3.75,
+                "C": 1.66,
+                "CV": "1.66",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 8,
+                "P": 1.5,
+                "C": 1.7,
+                "CV": "1.7",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 3829,
+                "P": -1.25,
+                "C": 1.76,
+                "CV": "1.76",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 12,
+                "P": 2.5,
+                "C": 1.77,
+                "CV": "1.77",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 9,
+                "P": 3.5,
+                "C": 1.83,
+                "CV": "1.83",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 10,
+                "P": 3.5,
+                "C": 1.84,
+                "CV": "1.84",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 3830,
+                "P": 1.25,
+                "C": 1.86,
+                "CV": "1.86",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 11,
+                "P": 2.5,
+                "C": 1.9,
+                "CV": "1.9",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 7,
+                "P": -1.5,
+                "C": 1.98,
+                "CV": "1.98",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 3827,
+                "P": 3.75,
+                "C": 1.99,
+                "CV": "1.99",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 181,
+                "C": 2.464,
+                "CV": "2.464",
+                "G": 19
+              },
+              {
+                "T": 6,
+                "C": 2.67,
+                "CV": "2.67",
+                "G": 8
+              },
+              {
+                "T": 13,
+                "P": 1.5,
+                "C": 2.77,
+                "CV": "2.77",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 2,
+                "C": 4.65,
+                "CV": "4.65",
+                "G": 1
+              },
+              {
+                "T": 3,
+                "C": 6.51,
+                "CV": "6.51",
+                "G": 1
+              }
+            ]
+          }
+        }
+      ],
+      "basketballPick": {
+        "matchId": 781177500,
+        "sportId": 3,
+        "sportLabel": "Basketball",
+        "league": "Corée du Sud. WKBL. Femmes",
+        "homeTeam": "Bucheon Hana Bank (Femmes)",
+        "awayTeam": "Shinhan Bank S-Birds (Femmes)",
+        "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/c9e648e2eb2eced3187ec0b7ce5364bb.png",
+        "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/35295.png",
+        "homeImages": [
+          "c9e648e2eb2eced3187ec0b7ce5364bb.png"
+        ],
+        "awayImages": [
+          "35295.png"
+        ],
+        "kickoffUnix": 1797847200,
+        "isLive": false,
+        "marketCategory": "Total Points",
+        "selection": "Plus de 136.5 points",
+        "odds": 1.71,
+        "confidence": 75,
+        "rationale": "En WKBL coréenne, le seuil de 136.5 points est relativement bas. La tendance des cotes favorise nettement le 'Plus de' (1.712 contre 1.784), indiquant une attente de score supérieur entre Bucheon Hana Bank et Shinhan Bank S-Birds.",
+        "rawMatch": {
+          "I": 781177500,
+          "SI": 3,
+          "SN": "Basketball",
+          "L": "Corée du Sud. WKBL. Femmes",
+          "LE": "South Korea. WKBL. Women",
+          "O1": "Bucheon Hana Bank (Femmes)",
+          "O2": "Shinhan Bank S-Birds (Femmes)",
+          "O1E": "Bucheon Hana Bank (Women)",
+          "O2E": "Shinhan Bank S-Birds (Women)",
+          "O1IMG": [
+            "c9e648e2eb2eced3187ec0b7ce5364bb.png"
+          ],
+          "O2IMG": [
+            "35295.png"
+          ],
+          "S": 1797847200,
+          "WP": {
+            "P1": 0.46,
+            "P2": 0.54
+          },
+          "E": [
+            {
+              "T": 7,
+              "P": 2.5,
+              "C": 1.676,
+              "CV": "1.676",
+              "G": 2,
+              "CE": 1
+            },
+            {
+              "T": 14,
+              "P": 69.5,
+              "C": 1.676,
+              "CV": "1.676",
+              "G": 62,
+              "CE": 1
+            },
+            {
+              "T": 11,
+              "P": 67.5,
+              "C": 1.694,
+              "CV": "1.694",
+              "G": 15,
+              "CE": 1
+            },
+            {
+              "T": 9,
+              "P": 136.5,
+              "C": 1.712,
+              "CV": "1.712",
+              "G": 17,
+              "CE": 1
+            },
+            {
+              "T": 402,
+              "C": 1.72,
+              "CV": "1.72",
+              "G": 101
+            },
+            {
+              "T": 3828,
+              "P": 137.75,
+              "C": 1.745,
+              "CV": "1.745",
+              "G": 99,
+              "CE": 1
+            },
+            {
+              "T": 12,
+              "P": 67.5,
+              "C": 1.75,
+              "CV": "1.75",
+              "G": 15,
+              "CE": 1
+            },
+            {
+              "T": 3655,
+              "C": 1.77,
+              "CV": "1.77",
+              "G": 2766
+            },
+            {
+              "T": 13,
+              "P": 69.5,
+              "C": 1.771,
+              "CV": "1.771",
+              "G": 62,
+              "CE": 1
+            },
+            {
+              "T": 10,
+              "P": 136.5,
+              "C": 1.784,
+              "CV": "1.784",
+              "G": 17,
+              "CE": 1
+            },
+            {
+              "T": 8,
+              "P": -2.5,
+              "C": 1.864,
+              "CV": "1.864",
+              "G": 2,
+              "CE": 1
+            },
+            {
+              "T": 3827,
+              "P": 137.75,
+              "C": 1.88,
+              "CV": "1.88",
+              "G": 99,
+              "CE": 1
+            },
+            {
+              "T": 401,
+              "C": 2.04,
+              "CV": "2.04",
+              "G": 101
+            },
+            {
+              "T": 3653,
+              "C": 2.15,
+              "CV": "2.15",
+              "G": 2766
+            },
+            {
+              "T": 3654,
+              "C": 13.5,
+              "CV": "13.5",
+              "G": 2766
+            }
+          ]
+        }
+      }
+    },
+    "2026-12-22": {
+      "version": 2,
+      "dateKey": "2026-12-22",
+      "generatedAt": "2026-12-22T14:24:13.470Z",
+      "footballPicks": [
+        {
+          "matchId": 781448197,
+          "sportId": 1,
+          "sportLabel": "Football",
+          "league": "Championnat du Portugal U23",
+          "homeTeam": "Moreirense U23",
+          "awayTeam": "UD Leiria U23",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4aeb2f7082cb0be81c0d59debce8623b.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/337c6c02b2fb94a03344d60a0cfd2378.png",
+          "homeImages": [
+            "4aeb2f7082cb0be81c0d59debce8623b.png"
+          ],
+          "awayImages": [
+            "337c6c02b2fb94a03344d60a0cfd2378.png"
+          ],
+          "kickoffUnix": 1797951600,
+          "isLive": false,
+          "marketCategory": "Résultat du match",
+          "selection": "1",
+          "odds": 1.45,
+          "confidence": 70,
+          "rationale": "Moreirense U23 presente les meilleures garanties statistiques face a une equipe de UD Leiria U23 en grande difficulte a l'exterieur.",
+          "rawMatch": {
+            "I": 781448197,
+            "SI": 1,
+            "SN": "Football",
+            "L": "Championnat du Portugal U23",
+            "LE": "Portugal Championship U23",
+            "O1": "Moreirense U23",
+            "O2": "UD Leiria U23",
+            "O1E": "Moreirense U23",
+            "O2E": "UD Leiria U23",
+            "O1IMG": [
+              "4aeb2f7082cb0be81c0d59debce8623b.png"
+            ],
+            "O2IMG": [
+              "337c6c02b2fb94a03344d60a0cfd2378.png"
+            ],
+            "S": 1797951600,
+            "WP": {
+              "P1": 0.62,
+              "P2": 0.16,
+              "PX": 0.22
+            },
+            "E": [
+              {
+                "T": 4,
+                "C": 1.066,
+                "CV": "1.066",
+                "G": 8
+              },
+              {
+                "T": 5,
+                "C": 1.14,
+                "CV": "1.14",
+                "G": 8
+              },
+              {
+                "T": 1,
+                "C": 1.45,
+                "CV": "1.45",
+                "G": 1
+              },
+              {
+                "T": 11,
+                "P": 1.5,
+                "C": 1.48,
+                "CV": "1.48",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 13,
+                "P": 0.5,
+                "C": 1.49,
+                "CV": "1.49",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 8,
+                "P": 1.5,
+                "C": 1.51,
+                "CV": "1.51",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 3829,
+                "P": -0.75,
+                "C": 1.57,
+                "CV": "1.57",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 9,
+                "P": 2.5,
+                "C": 1.6,
+                "CV": "1.6",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 180,
+                "C": 1.7,
+                "CV": "1.7",
+                "G": 19
+              },
+              {
+                "T": 3827,
+                "P": 2.75,
+                "C": 1.727,
+                "CV": "1.727",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 3828,
+                "P": 2.75,
+                "C": 1.9,
+                "CV": "1.9",
+                "G": 99,
+                "CE": 1
+              },
+              {
+                "T": 181,
+                "C": 1.994,
+                "CV": "1.994",
+                "G": 19
+              },
+              {
+                "T": 3830,
+                "P": 0.75,
+                "C": 2.14,
+                "CV": "2.14",
+                "G": 2854,
+                "CE": 1
+              },
+              {
+                "T": 10,
+                "P": 2.5,
+                "C": 2.15,
+                "CV": "2.15",
+                "G": 17,
+                "CE": 1
+              },
+              {
+                "T": 7,
+                "P": -1.5,
+                "C": 2.26,
+                "CV": "2.26",
+                "G": 2,
+                "CE": 1
+              },
+              {
+                "T": 14,
+                "P": 0.5,
+                "C": 2.34,
+                "CV": "2.34",
+                "G": 62,
+                "CE": 1
+              },
+              {
+                "T": 6,
+                "C": 2.35,
+                "CV": "2.35",
+                "G": 8
+              },
+              {
+                "T": 12,
+                "P": 1.5,
+                "C": 2.38,
+                "CV": "2.38",
+                "G": 15,
+                "CE": 1
+              },
+              {
+                "T": 2,
+                "C": 4.1,
+                "CV": "4.1",
+                "G": 1
+              },
+              {
+                "T": 3,
+                "C": 5.71,
+                "CV": "5.71",
+                "G": 1
+              }
+            ]
+          }
+        }
+      ],
+      "basketballPick": {
+        "matchId": 780982612,
+        "sportId": 3,
+        "sportLabel": "Basketball",
+        "league": "VTB United Ligue",
+        "homeTeam": "CSKA Moscou",
+        "awayTeam": "Samara",
+        "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/6724.png",
+        "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/2fcdc02be518bcd4ff9cebaccc175452.png",
+        "homeImages": [
+          "6724.png"
+        ],
+        "awayImages": [
+          "2fcdc02be518bcd4ff9cebaccc175452.png"
+        ],
+        "kickoffUnix": 1797955200,
+        "isLive": false,
+        "marketCategory": "Total de points",
+        "selection": "Total(162.5): +1.865",
+        "odds": 1.87,
+        "confidence": 70,
+        "rationale": "CSKA Moscou possede une force offensive redoutable en VTB United Ligue qui garantit generalement un match prolifique en depit de la defense adverse.",
+        "rawMatch": {
+          "I": 780982612,
+          "SI": 3,
+          "SN": "Basketball",
+          "L": "VTB United Ligue",
+          "LE": "VTB United League",
+          "O1": "CSKA Moscou",
+          "O2": "Samara",
+          "O1E": "CSKA Moscow",
+          "O2E": "Samara",
+          "O1IMG": [
+            "6724.png"
+          ],
+          "O2IMG": [
+            "2fcdc02be518bcd4ff9cebaccc175452.png"
+          ],
+          "S": 1797955200,
+          "E": [
+            {
+              "T": 13,
+              "P": 59.5,
+              "C": 1.8,
+              "CV": "1.8",
+              "G": 62,
+              "CE": 1
+            },
+            {
+              "T": 11,
+              "P": 102.5,
+              "C": 1.86,
+              "CV": "1.86",
+              "G": 15,
+              "CE": 1
+            },
+            {
+              "T": 7,
+              "P": -42.5,
+              "C": 1.865,
+              "CV": "1.865",
+              "G": 2,
+              "CE": 1
+            },
+            {
+              "T": 9,
+              "P": 162.5,
+              "C": 1.865,
+              "CV": "1.865",
+              "G": 17,
+              "CE": 1
+            },
+            {
+              "T": 8,
+              "P": 42.5,
+              "C": 1.875,
+              "CV": "1.875",
+              "G": 2,
+              "CE": 1
+            },
+            {
+              "T": 10,
+              "P": 162.5,
+              "C": 1.875,
+              "CV": "1.875",
+              "G": 17,
+              "CE": 1
+            },
+            {
+              "T": 12,
+              "P": 102.5,
+              "C": 1.88,
+              "CV": "1.88",
+              "G": 15,
+              "CE": 1
+            },
+            {
+              "T": 14,
+              "P": 59.5,
+              "C": 1.92,
+              "CV": "1.92",
+              "G": 62,
+              "CE": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "vipPackAutoPaused": true,
+  "vipHistoryClearedAt": "2026-12-22T14:25:35.684Z",
+  "vipEliteDailyPicks": {
+    "2026-12-22": {
+      "packVersion": 4,
+      "dateKey": "2026-12-22",
+      "publishedAt": "2026-12-22T16:23:57.526Z",
+      "status": "ready",
+      "sourceCount": 25,
+      "priorityCount": 4,
+      "fallbackCount": 11,
+      "aiModelUsed": "gemini-helium",
+      "picks": [
+        {
+          "matchId": 779570191,
+          "fixtureKey": "academicodeviseu::braga",
+          "league": "Portugal. Primeira Liga",
+          "countryLabel": "Portugal",
+          "countryCode": "PT",
+          "divisionLabel": "Ligue 1",
+          "isPriorityLeague": true,
+          "homeTeam": "Braga",
+          "awayTeam": "Academico de Viseu",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4498.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/26057.png",
+          "kickoffUnix": 1797965100,
+          "marketCategory": "1X2",
+          "selection": "Victoire Braga",
+          "optionKey": "1X2_1",
+          "odds": 1.5,
+          "probability": 66,
+          "impliedProbability": 65,
+          "riskLevel": "faible",
+          "analysis": "Braga part nettement favori à domicile face à Academico de Viseu avec une cote de 1.50 reflétant une solide supériorité.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "Handicap",
+            "1ère mi-temps"
+          ],
+          "availableOptionsCount": 16,
+          "statsMarkets": {
+            "corners": {
+              "direction": "over",
+              "line": 9.5,
+              "odds": 1.68,
+              "probability": 59,
+              "avgExpected": 10.4
+            },
+            "fouls": {
+              "direction": "over",
+              "line": 25.5,
+              "odds": 1.85,
+              "probability": 52,
+              "avgExpected": 25.8
+            },
+            "yellowCards": {
+              "direction": "under",
+              "line": 5,
+              "odds": 1.74,
+              "probability": 55,
+              "avgExpected": 4.5
+            }
+          },
+          "flashscore": {
+            "homeForm5": "VDDVN",
+            "awayForm5": "NDDDV",
+            "homeRank": 7,
+            "homePts": 21,
+            "awayRank": 8,
+            "awayPts": 21,
+            "h2hTotal": 9,
+            "h2hHomeWins": 5,
+            "h2hDraws": 2,
+            "h2hAwayWins": 2,
+            "h2hOver25": 4,
+            "h2hBtts": 2,
+            "avgCorners": 10.4,
+            "avgFouls": 25.8,
+            "avgYellowCards": 4.5
+          }
+        },
+        {
+          "matchId": 779566626,
+          "fixtureKey": "estoril::sportingclubedeportugal",
+          "league": "Portugal. Primeira Liga",
+          "countryLabel": "Portugal",
+          "countryCode": "PT",
+          "divisionLabel": "Ligue 1",
+          "isPriorityLeague": true,
+          "homeTeam": "Sporting Clube de Portugal",
+          "awayTeam": "Estoril",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/f562d5c75d1577fe582ffe8540d8b9d1.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/4502.png",
+          "kickoffUnix": 1797972300,
+          "marketCategory": "Handicap",
+          "selection": "Estoril (+2.5)",
+          "optionKey": "HCP_8_2.5",
+          "odds": 1.64,
+          "probability": 59,
+          "impliedProbability": 57,
+          "riskLevel": "modéré",
+          "analysis": "Bien que le Sporting soit largement favori, le handicap Estoril (+2.5) à 1.64 offre une bonne valeur si le match reste un minimum maîtrisé.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "Handicap",
+            "1ère mi-temps"
+          ],
+          "availableOptionsCount": 12,
+          "statsMarkets": {
+            "corners": {
+              "direction": "over",
+              "line": 10.5,
+              "odds": 2,
+              "probability": 52,
+              "avgExpected": 11.9
+            },
+            "fouls": {
+              "direction": "under",
+              "line": 24.5,
+              "odds": 1.85,
+              "probability": 57,
+              "avgExpected": 22.8
+            },
+            "yellowCards": {
+              "direction": "over",
+              "line": 4.5,
+              "odds": 1.88,
+              "probability": 51,
+              "avgExpected": 4.9
+            }
+          },
+          "flashscore": {
+            "homeForm5": "VVNVD",
+            "awayForm5": "VNDDD",
+            "homeRank": 3,
+            "homePts": 30,
+            "awayRank": 18,
+            "awayPts": 6,
+            "h2hTotal": 10,
+            "h2hHomeWins": 10,
+            "h2hDraws": 0,
+            "h2hAwayWins": 0,
+            "h2hOver25": 5,
+            "h2hBtts": 2,
+            "avgCorners": 11.9,
+            "avgFouls": 22.8,
+            "avgYellowCards": 4.9
+          }
+        },
+        {
+          "matchId": 781540495,
+          "fixtureKey": "24erzincanspor::fenerbahce",
+          "league": "Coupe de Turquie",
+          "countryLabel": "Turquie",
+          "countryCode": "TR",
+          "divisionLabel": "Ligue 1",
+          "isPriorityLeague": true,
+          "homeTeam": "Fenerbahçe SK",
+          "awayTeam": "24Erzincanspor",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4b0b41c2fe6a1c2f6a35efc5bd4a41bc.PNG",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/841d041e75203d154d8951d7bf18d024.png",
+          "kickoffUnix": 1797960600,
+          "marketCategory": "1ère mi-temps",
+          "selection": "1ère MT : Plus de 1.5 buts",
+          "optionKey": "HT_OVER_1.5",
+          "odds": 1.75,
+          "probability": 55,
+          "impliedProbability": 53,
+          "riskLevel": "modéré",
+          "analysis": "L'écart de niveau en Coupe de Turquie laisse présager une entame rythmée de Fenerbahçe avec au moins 2 buts avant la pause.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "Handicap",
+            "1ère mi-temps"
+          ],
+          "availableOptionsCount": 12,
+          "statsMarkets": {
+            "corners": {
+              "direction": "over",
+              "line": 10.5,
+              "odds": 1.8,
+              "probability": 54,
+              "avgExpected": 11.2
+            },
+            "fouls": {
+              "direction": "over",
+              "line": 21.5,
+              "odds": 1.66,
+              "probability": 66,
+              "avgExpected": 24.7
+            },
+            "yellowCards": {
+              "direction": "over",
+              "line": 3.5,
+              "odds": 1.98,
+              "probability": 49,
+              "avgExpected": 4.1
+            }
+          },
+          "flashscore": {
+            "homeForm5": "NVNNV",
+            "awayForm5": "VVDVV",
+            "homeRank": null,
+            "homePts": null,
+            "awayRank": null,
+            "awayPts": null,
+            "h2hTotal": 0,
+            "h2hHomeWins": 0,
+            "h2hDraws": 0,
+            "h2hAwayWins": 0,
+            "h2hOver25": 0,
+            "h2hBtts": 0,
+            "avgCorners": 11.2,
+            "avgFouls": 24.7,
+            "avgYellowCards": 4.1
+          }
+        },
+        {
+          "matchId": 779804504,
+          "fixtureKey": "portoii::sportingclubedeportugalii",
+          "league": "Championnat du Portugal. Segunda Liga",
+          "countryLabel": "Portugal",
+          "countryCode": "PT",
+          "divisionLabel": "Ligue 2",
+          "isPriorityLeague": true,
+          "homeTeam": "Porto II",
+          "awayTeam": "Sporting Clube de Portugal II",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/e9e218bbeaa676e5dd448884c3a623a1.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/413d8267bd2c7cb7e431743346369d8b.png",
+          "kickoffUnix": 1797962400,
+          "marketCategory": "Les 2 équipes marquent",
+          "selection": "Les 2 équipes marquent : Oui",
+          "optionKey": "BTTS_YES",
+          "odds": 1.59,
+          "probability": 60,
+          "impliedProbability": 58,
+          "riskLevel": "modéré",
+          "analysis": "Les duels entre réserves portugaises sont souvent ouverts et portés vers l'attaque, rendant les deux équipes marquent pertinent à 1.59.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "1ère mi-temps"
+          ],
+          "availableOptionsCount": 14,
+          "statsMarkets": {
+            "corners": {
+              "direction": "under",
+              "line": 10,
+              "odds": 1.79,
+              "probability": 52,
+              "avgExpected": null
+            }
+          }
+        },
+        {
+          "matchId": 781464558,
+          "fixtureKey": "frometown::tauntontown",
+          "league": "Angleterre. Southern Premier League. South",
+          "countryLabel": "Angleterre",
+          "countryCode": "INT",
+          "divisionLabel": "Autre championnat",
+          "isPriorityLeague": false,
+          "homeTeam": "Taunton Town",
+          "awayTeam": "Frome Town",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/136138c4fdccd405c26990c4eb706d9e.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/27791.png",
+          "kickoffUnix": 1797968700,
+          "marketCategory": "Les 2 équipes marquent",
+          "selection": "Les 2 équipes marquent : Oui",
+          "optionKey": "BTTS_YES",
+          "odds": 1.41,
+          "probability": 66,
+          "impliedProbability": 65,
+          "riskLevel": "faible",
+          "analysis": "En Southern Premier League, les deux équipes présentent un profil offensif qui favorise un match avec des buts de chaque côté.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "Handicap",
+            "1ère mi-temps"
+          ],
+          "availableOptionsCount": 14,
+          "flashscore": {
+            "homeForm5": "VDVVV",
+            "awayForm5": "VVVDD",
+            "homeRank": 8,
+            "homePts": 31,
+            "awayRank": 10,
+            "awayPts": 29,
+            "h2hTotal": 7,
+            "h2hHomeWins": 4,
+            "h2hDraws": 2,
+            "h2hAwayWins": 1,
+            "h2hOver25": 3,
+            "h2hBtts": 1,
+            "avgCorners": null,
+            "avgFouls": null,
+            "avgYellowCards": null
+          }
+        },
+        {
+          "matchId": 775817943,
+          "fixtureKey": "intermilan::lazio",
+          "league": "Italie. Super Coupe",
+          "countryLabel": "Italie",
+          "countryCode": "INT",
+          "divisionLabel": "Autre championnat",
+          "isPriorityLeague": false,
+          "homeTeam": "Inter Milan",
+          "awayTeam": "Lazio",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/26e4a6de8e5461081e99ee9feda21a56.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/6f439fa20f7db9ca80186c59b628621e.png",
+          "kickoffUnix": 1797969600,
+          "marketCategory": "Les 2 équipes marquent",
+          "selection": "Les 2 équipes marquent : Oui",
+          "optionKey": "BTTS_YES",
+          "odds": 1.48,
+          "probability": 64,
+          "impliedProbability": 63,
+          "riskLevel": "faible",
+          "analysis": "Dans ce choc de Super Coupe d'Italie, l'Inter Milan et la Lazio ont les arguments offensifs pour trouver le chemin des filets.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "Handicap",
+            "1ère mi-temps"
+          ],
+          "availableOptionsCount": 16,
+          "statsMarkets": {
+            "corners": {
+              "direction": "under",
+              "line": 10.5,
+              "odds": 1.76,
+              "probability": 69,
+              "avgExpected": 6.5
+            },
+            "fouls": {
+              "direction": "under",
+              "line": 23.5,
+              "odds": 1.85,
+              "probability": 55,
+              "avgExpected": 22.3
+            },
+            "yellowCards": {
+              "direction": "under",
+              "line": 4.5,
+              "odds": 1.96,
+              "probability": 49,
+              "avgExpected": 4.4
+            }
+          },
+          "flashscore": {
+            "homeForm5": "VNDNV",
+            "awayForm5": "VVNVV",
+            "homeRank": null,
+            "homePts": null,
+            "awayRank": null,
+            "awayPts": null,
+            "h2hTotal": 10,
+            "h2hHomeWins": 8,
+            "h2hDraws": 2,
+            "h2hAwayWins": 0,
+            "h2hOver25": 5,
+            "h2hBtts": 3,
+            "avgCorners": 6.5,
+            "avgFouls": 22.3,
+            "avgYellowCards": 4.4
+          }
+        },
+        {
+          "matchId": 781659201,
+          "fixtureKey": "serekundaunited::wallidan",
+          "league": "Championnat de Gambie. Division 2",
+          "countryLabel": "Championnat de Gambie",
+          "countryCode": "INT",
+          "divisionLabel": "Autre championnat",
+          "isPriorityLeague": false,
+          "homeTeam": "Serekunda United",
+          "awayTeam": "Wallidan",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/d6a4761d40a5301fdace4f32afb9f5e7.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/ac396f4281dcba754fb01dd5cf93418f.png",
+          "kickoffUnix": 1797957000,
+          "marketCategory": "Les 2 équipes marquent",
+          "selection": "Les 2 équipes marquent : Non",
+          "optionKey": "BTTS_NO",
+          "odds": 1.41,
+          "probability": 67,
+          "impliedProbability": 66,
+          "riskLevel": "faible",
+          "analysis": "La division 2 gambienne est traditionnellement fermée et peu prolifique, ce qui renforce la probabilité qu'au moins une équipe reste muette.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "1ère mi-temps"
+          ],
+          "availableOptionsCount": 12
+        },
+        {
+          "matchId": 781487685,
+          "fixtureKey": "samger::wagadou",
+          "league": "Championnat de Gambie. Division 2",
+          "countryLabel": "Championnat de Gambie",
+          "countryCode": "INT",
+          "divisionLabel": "Autre championnat",
+          "isPriorityLeague": false,
+          "homeTeam": "Wagadou",
+          "awayTeam": "Samger",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/d8b83e36789fd2ce11774b927968a701.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/160745.png",
+          "kickoffUnix": 1797957000,
+          "marketCategory": "Total de buts",
+          "selection": "Moins de 2 buts",
+          "optionKey": "UNDER_2",
+          "odds": 1.63,
+          "probability": 57,
+          "impliedProbability": 55,
+          "riskLevel": "modéré",
+          "analysis": "Match annoncé très équilibré entre Wagadou et Samger où la prudence tactique devrait limiter le nombre total de buts.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "1ère mi-temps"
+          ],
+          "availableOptionsCount": 14
+        },
+        {
+          "matchId": 779884778,
+          "fixtureKey": "banquenationaledegypte::elqanah",
+          "league": "Championnat d'Égypte. Première Ligue",
+          "countryLabel": "Championnat d'Égypte",
+          "countryCode": "INT",
+          "divisionLabel": "Autre championnat",
+          "isPriorityLeague": false,
+          "homeTeam": "Banque nationale d'Égypte",
+          "awayTeam": "El Qanah",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/7ff8a55e1bfa605d20c4675143d13f94.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/8de67197fef4dbdcaa3175404efb822d.png",
+          "kickoffUnix": 1797962400,
+          "marketCategory": "Total de buts",
+          "selection": "Moins de 2.5 buts",
+          "optionKey": "UNDER_2.5",
+          "odds": 1.61,
+          "probability": 59,
+          "impliedProbability": 57,
+          "riskLevel": "faible",
+          "analysis": "La Première Ligue égyptienne est souvent marquée par des rencontres serrées, d'où l'intérêt du moins de 2.5 buts à 1.61.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "1ère mi-temps",
+            "Handicap"
+          ],
+          "availableOptionsCount": 15,
+          "statsMarkets": {
+            "corners": {
+              "direction": "under",
+              "line": 9,
+              "odds": 1.88,
+              "probability": 51,
+              "avgExpected": 8.8
+            },
+            "yellowCards": {
+              "direction": "over",
+              "line": 3.5,
+              "odds": 1.7,
+              "probability": 58,
+              "avgExpected": 4.5
+            }
+          },
+          "flashscore": {
+            "homeForm5": "DVNNV",
+            "awayForm5": "DNDDV",
+            "homeRank": 9,
+            "homePts": 15,
+            "awayRank": 16,
+            "awayPts": 9,
+            "h2hTotal": 0,
+            "h2hHomeWins": 0,
+            "h2hDraws": 0,
+            "h2hAwayWins": 0,
+            "h2hOver25": 0,
+            "h2hBtts": 0,
+            "avgCorners": 8.8,
+            "avgFouls": 29.1,
+            "avgYellowCards": 4.5
+          }
+        },
+        {
+          "matchId": 780157604,
+          "fixtureKey": "almoqaouloun::ghazlelmahalla",
+          "league": "Championnat d'Égypte. Première Ligue",
+          "countryLabel": "Championnat d'Égypte",
+          "countryCode": "INT",
+          "divisionLabel": "Autre championnat",
+          "isPriorityLeague": false,
+          "homeTeam": "Ghazl El Mahalla",
+          "awayTeam": "Al-Moqaouloun",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/bd53ff547b42a1f48064bb37a575fe4b.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/a0320606000cbe97334f50e6d6f53ebe.png",
+          "kickoffUnix": 1797962400,
+          "marketCategory": "Double chance",
+          "selection": "X2 (Nul ou Al-Moqaouloun)",
+          "optionKey": "DC_X2",
+          "odds": 1.22,
+          "probability": 75,
+          "impliedProbability": 77,
+          "riskLevel": "faible",
+          "analysis": "Al-Moqaouloun semble mieux armé pour éviter la défaite sur la pelouse de Ghazl El Mahalla dans une rencontre probablement fermée.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "1ère mi-temps"
+          ],
+          "availableOptionsCount": 14,
+          "statsMarkets": {
+            "corners": {
+              "direction": "over",
+              "line": 8.5,
+              "odds": 1.75,
+              "probability": 63,
+              "avgExpected": 11
+            },
+            "yellowCards": {
+              "direction": "over",
+              "line": 3.5,
+              "odds": 1.75,
+              "probability": 55,
+              "avgExpected": 3.9
+            }
+          },
+          "flashscore": {
+            "homeForm5": "NDDVD",
+            "awayForm5": "DNVVV",
+            "homeRank": 13,
+            "homePts": 11,
+            "awayRank": 8,
+            "awayPts": 15,
+            "h2hTotal": 10,
+            "h2hHomeWins": 1,
+            "h2hDraws": 5,
+            "h2hAwayWins": 4,
+            "h2hOver25": 2,
+            "h2hBtts": 6,
+            "avgCorners": 11,
+            "avgFouls": 24.3,
+            "avgYellowCards": 3.9
+          }
+        },
+        {
+          "matchId": 780970953,
+          "fixtureKey": "barnet::leicestercity",
+          "league": "Angleterre. Football League Trophy",
+          "countryLabel": "Angleterre",
+          "countryCode": "INT",
+          "divisionLabel": "Autre championnat",
+          "isPriorityLeague": false,
+          "homeTeam": "Barnet",
+          "awayTeam": "Leicester City",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/2146.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/2024.png",
+          "kickoffUnix": 1797966000,
+          "marketCategory": "1X2",
+          "selection": "Victoire Leicester City",
+          "optionKey": "1X2_2",
+          "odds": 1.57,
+          "probability": 60,
+          "impliedProbability": 58,
+          "riskLevel": "modéré",
+          "analysis": "Leicester City dispose d'une qualité d'effectif supérieure à Barnet pour s'imposer dans ce match de Football League Trophy.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "Handicap",
+            "1ère mi-temps"
+          ],
+          "availableOptionsCount": 15,
+          "statsMarkets": {
+            "corners": {
+              "direction": "under",
+              "line": 10,
+              "odds": 1.93,
+              "probability": 50,
+              "avgExpected": 9.8
+            }
+          },
+          "flashscore": {
+            "homeForm5": "NVVVD",
+            "awayForm5": "DVVDV",
+            "homeRank": null,
+            "homePts": null,
+            "awayRank": null,
+            "awayPts": null,
+            "h2hTotal": 0,
+            "h2hHomeWins": 0,
+            "h2hDraws": 0,
+            "h2hAwayWins": 0,
+            "h2hOver25": 0,
+            "h2hBtts": 0,
+            "avgCorners": 9.8,
+            "avgFouls": 25.1,
+            "avgYellowCards": 3.5
+          }
+        },
+        {
+          "matchId": 780972467,
+          "fixtureKey": "blackpool::nottscounty",
+          "league": "Angleterre. Football League Trophy",
+          "countryLabel": "Angleterre",
+          "countryCode": "INT",
+          "divisionLabel": "Autre championnat",
+          "isPriorityLeague": false,
+          "homeTeam": "Notts County",
+          "awayTeam": "Blackpool",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/2080.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/2b7cd1d942a74d860aa1060e217ab4f2.png",
+          "kickoffUnix": 1797966000,
+          "marketCategory": "Les 2 équipes marquent",
+          "selection": "Les 2 équipes marquent : Oui",
+          "optionKey": "BTTS_YES",
+          "odds": 1.61,
+          "probability": 59,
+          "impliedProbability": 57,
+          "riskLevel": "modéré",
+          "analysis": "Notts County et Blackpool devraient se livrer un duel ouvert propice aux buts des deux côtés.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "1ère mi-temps"
+          ],
+          "availableOptionsCount": 12,
+          "statsMarkets": {
+            "corners": {
+              "direction": "over",
+              "line": 10,
+              "odds": 1.76,
+              "probability": 56,
+              "avgExpected": 10.6
+            }
+          },
+          "flashscore": {
+            "homeForm5": "VVVVN",
+            "awayForm5": "DDVDN",
+            "homeRank": null,
+            "homePts": null,
+            "awayRank": null,
+            "awayPts": null,
+            "h2hTotal": 10,
+            "h2hHomeWins": 5,
+            "h2hDraws": 2,
+            "h2hAwayWins": 3,
+            "h2hOver25": 6,
+            "h2hBtts": 6,
+            "avgCorners": 10.6,
+            "avgFouls": 26.2,
+            "avgYellowCards": 2.5
+          }
+        },
+        {
+          "matchId": 780964331,
+          "fixtureKey": "leytonorient::mansfieldtown",
+          "league": "Angleterre. Ligue 1",
+          "countryLabel": "Angleterre",
+          "countryCode": "INT",
+          "divisionLabel": "Autre championnat",
+          "isPriorityLeague": false,
+          "homeTeam": "Mansfield Town",
+          "awayTeam": "Leyton Orient",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/20201.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/2078.png",
+          "kickoffUnix": 1797968700,
+          "marketCategory": "Total de buts",
+          "selection": "Plus de 2.5 buts",
+          "optionKey": "OVER_2.5",
+          "odds": 1.6,
+          "probability": 60,
+          "impliedProbability": 58,
+          "riskLevel": "modéré",
+          "analysis": "Les cotes suggèrent un match animé en League One anglaise, avec une belle probabilité de voir au moins 3 buts.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "1ère mi-temps"
+          ],
+          "availableOptionsCount": 14,
+          "statsMarkets": {
+            "corners": {
+              "direction": "over",
+              "line": 9.5,
+              "odds": 1.8,
+              "probability": 53,
+              "avgExpected": 10.1
+            },
+            "fouls": {
+              "direction": "under",
+              "line": 23.5,
+              "odds": 1.8,
+              "probability": 57,
+              "avgExpected": 21.6
+            },
+            "yellowCards": {
+              "direction": "over",
+              "line": 4.5,
+              "odds": 2.27,
+              "probability": 43,
+              "avgExpected": 5
+            }
+          },
+          "flashscore": {
+            "homeForm5": "NDVDD",
+            "awayForm5": "DDVVV",
+            "homeRank": 19,
+            "homePts": 21,
+            "awayRank": 11,
+            "awayPts": 26,
+            "h2hTotal": 10,
+            "h2hHomeWins": 2,
+            "h2hDraws": 3,
+            "h2hAwayWins": 5,
+            "h2hOver25": 5,
+            "h2hBtts": 4,
+            "avgCorners": 10.1,
+            "avgFouls": 21.6,
+            "avgYellowCards": 5
+          }
+        },
+        {
+          "matchId": 781649508,
+          "fixtureKey": "cheshunt::wingatefinchleyfc",
+          "league": "Angleterre. Velocity Cup",
+          "countryLabel": "Angleterre",
+          "countryCode": "INT",
+          "divisionLabel": "Autre championnat",
+          "isPriorityLeague": false,
+          "homeTeam": "Cheshunt",
+          "awayTeam": "Wingate & Finchley F.C.",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/5fa52f5e2b1720a30d2fcc3059ea8762.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/b61cf6da89d4c1a2b7a52fc19329b3e8.png",
+          "kickoffUnix": 1797968700,
+          "marketCategory": "Les 2 équipes marquent",
+          "selection": "Les 2 équipes marquent : Oui",
+          "optionKey": "BTTS_YES",
+          "odds": 1.38,
+          "probability": 68,
+          "impliedProbability": 67,
+          "riskLevel": "faible",
+          "analysis": "En Velocity Cup, les rencontres sont régulièrement débridées et la cote de 1.38 confirme une forte attente de buts des deux équipes.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "1ère mi-temps"
+          ],
+          "availableOptionsCount": 14
+        },
+        {
+          "matchId": 781470784,
+          "fixtureKey": "bristolmanorfarm::falmouthtown",
+          "league": "Championnat d'Angleterre. Division 1 Sud. Sud",
+          "countryLabel": "Championnat d'Angleterre",
+          "countryCode": "INT",
+          "divisionLabel": "Autre championnat",
+          "isPriorityLeague": false,
+          "homeTeam": "Falmouth Town",
+          "awayTeam": "Bristol Manor Farm",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/f271b89ef6a93b7f101a5615e13d2ea5.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/427701.png",
+          "kickoffUnix": 1797968700,
+          "marketCategory": "Total de buts",
+          "selection": "Plus de 2.5 buts",
+          "optionKey": "OVER_2.5",
+          "odds": 1.53,
+          "probability": 62,
+          "impliedProbability": 60,
+          "riskLevel": "faible",
+          "analysis": "Falmouth Town est favori à domicile dans un championnat anglais inférieur généralement généreux en buts.",
+          "availableMarkets": [
+            "1X2",
+            "Double chance",
+            "Les 2 équipes marquent",
+            "Total de buts",
+            "Handicap",
+            "1ère mi-temps"
+          ],
+          "availableOptionsCount": 15
+        }
+      ],
+      "firstHalfZeroZeroPicks": [
+        {
+          "matchId": 781659201,
+          "fixtureKey": "serekundaunited::wallidan",
+          "league": "Championnat de Gambie. Division 2",
+          "countryLabel": "Championnat de Gambie",
+          "homeTeam": "Serekunda United",
+          "awayTeam": "Wallidan",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/d6a4761d40a5301fdace4f32afb9f5e7.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/ac396f4281dcba754fb01dd5cf93418f.png",
+          "kickoffUnix": 1797957000,
+          "isTurkey": false,
+          "score": "0 - 0",
+          "odds": 1.94,
+          "probability": 48
+        },
+        {
+          "matchId": 781455238,
+          "fixtureKey": "crbelouizdad::jskabylie",
+          "league": "Algérie. Ligue 1",
+          "countryLabel": "Algérie",
+          "homeTeam": "CR Belouizdad",
+          "awayTeam": "JS Kabylie",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/3a580a92759c0434690088377f014fc9.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/4c64ec539079a3eeae5ea5323bf1c8d3.png",
+          "kickoffUnix": 1797966000,
+          "isTurkey": false,
+          "score": "0 - 0",
+          "odds": 2.21,
+          "probability": 42
+        },
+        {
+          "matchId": 781487685,
+          "fixtureKey": "samger::wagadou",
+          "league": "Championnat de Gambie. Division 2",
+          "countryLabel": "Championnat de Gambie",
+          "homeTeam": "Wagadou",
+          "awayTeam": "Samger",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/d8b83e36789fd2ce11774b927968a701.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/160745.png",
+          "kickoffUnix": 1797957000,
+          "isTurkey": false,
+          "score": "0 - 0",
+          "odds": 2.23,
+          "probability": 42
+        }
+      ],
+      "highExactScorePicks": [
+        {
+          "matchId": 779804504,
+          "fixtureKey": "portoii::sportingclubedeportugalii",
+          "league": "Championnat du Portugal. Segunda Liga",
+          "countryLabel": "Portugal",
+          "homeTeam": "Porto II",
+          "awayTeam": "Sporting Clube de Portugal II",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/e9e218bbeaa676e5dd448884c3a623a1.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/413d8267bd2c7cb7e431743346369d8b.png",
+          "kickoffUnix": 1797962400,
+          "isTurkey": false,
+          "scores": [
+            {
+              "score": "1 - 2",
+              "odds": 7,
+              "probability": 13
+            },
+            {
+              "score": "2 - 1",
+              "odds": 10,
+              "probability": 9
+            }
+          ]
+        },
+        {
+          "matchId": 781470784,
+          "fixtureKey": "bristolmanorfarm::falmouthtown",
+          "league": "Championnat d'Angleterre. Division 1 Sud. Sud",
+          "countryLabel": "Championnat d'Angleterre",
+          "homeTeam": "Falmouth Town",
+          "awayTeam": "Bristol Manor Farm",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/f271b89ef6a93b7f101a5615e13d2ea5.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/427701.png",
+          "kickoffUnix": 1797968700,
+          "isTurkey": false,
+          "scores": [
+            {
+              "score": "2 - 1",
+              "odds": 7.5,
+              "probability": 12
+            },
+            {
+              "score": "3 - 1",
+              "odds": 10,
+              "probability": 9
+            }
+          ]
+        }
+      ],
+      "yellowCardsSpecialPicks": [
+        {
+          "statType": "yellowCards",
+          "matchId": 779570191,
+          "fixtureKey": "academicodeviseu::braga",
+          "league": "Portugal. Primeira Liga",
+          "countryLabel": "Portugal",
+          "homeTeam": "Braga",
+          "awayTeam": "Academico de Viseu",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4498.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/26057.png",
+          "kickoffUnix": 1797965100,
+          "isTurkey": false,
+          "direction": "under",
+          "line": 5,
+          "odds": 1.74,
+          "probability": 55,
+          "avgExpected": 4.5,
+          "flashscore": {
+            "homeForm5": "VDDVN",
+            "awayForm5": "NDDDV",
+            "homeRank": 7,
+            "homePts": 21,
+            "awayRank": 8,
+            "awayPts": 21,
+            "h2hTotal": 9,
+            "h2hHomeWins": 5,
+            "h2hDraws": 2,
+            "h2hAwayWins": 2,
+            "h2hOver25": 4,
+            "h2hBtts": 2,
+            "avgCorners": 10.4,
+            "avgFouls": 25.8,
+            "avgYellowCards": 4.5
+          }
+        },
+        {
+          "statType": "yellowCards",
+          "matchId": 779884778,
+          "fixtureKey": "banquenationaledegypte::elqanah",
+          "league": "Championnat d'Égypte. Première Ligue",
+          "countryLabel": "Championnat d'Égypte",
+          "homeTeam": "Banque nationale d'Égypte",
+          "awayTeam": "El Qanah",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/7ff8a55e1bfa605d20c4675143d13f94.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/8de67197fef4dbdcaa3175404efb822d.png",
+          "kickoffUnix": 1797962400,
+          "isTurkey": false,
+          "direction": "over",
+          "line": 3.5,
+          "odds": 1.7,
+          "probability": 58,
+          "avgExpected": 4.5,
+          "flashscore": {
+            "homeForm5": "DVNNV",
+            "awayForm5": "DNDDV",
+            "homeRank": 9,
+            "homePts": 15,
+            "awayRank": 16,
+            "awayPts": 9,
+            "h2hTotal": 0,
+            "h2hHomeWins": 0,
+            "h2hDraws": 0,
+            "h2hAwayWins": 0,
+            "h2hOver25": 0,
+            "h2hBtts": 0,
+            "avgCorners": 8.8,
+            "avgFouls": 29.1,
+            "avgYellowCards": 4.5
+          }
+        }
+      ],
+      "foulsSpecialPicks": [
+        {
+          "statType": "fouls",
+          "matchId": 781540495,
+          "fixtureKey": "24erzincanspor::fenerbahce",
+          "league": "Coupe de Turquie",
+          "countryLabel": "Turquie",
+          "homeTeam": "Fenerbahçe SK",
+          "awayTeam": "24Erzincanspor",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/4b0b41c2fe6a1c2f6a35efc5bd4a41bc.PNG",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/841d041e75203d154d8951d7bf18d024.png",
+          "kickoffUnix": 1797960600,
+          "isTurkey": true,
+          "direction": "over",
+          "line": 21.5,
+          "odds": 1.66,
+          "probability": 66,
+          "avgExpected": 24.7,
+          "flashscore": {
+            "homeForm5": "NVNNV",
+            "awayForm5": "VVDVV",
+            "homeRank": null,
+            "homePts": null,
+            "awayRank": null,
+            "awayPts": null,
+            "h2hTotal": 0,
+            "h2hHomeWins": 0,
+            "h2hDraws": 0,
+            "h2hAwayWins": 0,
+            "h2hOver25": 0,
+            "h2hBtts": 0,
+            "avgCorners": 11.2,
+            "avgFouls": 24.7,
+            "avgYellowCards": 4.1
+          }
+        }
+      ],
+      "cornersSpecialPicks": [
+        {
+          "statType": "corners",
+          "matchId": 775817943,
+          "fixtureKey": "intermilan::lazio",
+          "league": "Italie. Super Coupe",
+          "countryLabel": "Italie",
+          "homeTeam": "Inter Milan",
+          "awayTeam": "Lazio",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/26e4a6de8e5461081e99ee9feda21a56.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/6f439fa20f7db9ca80186c59b628621e.png",
+          "kickoffUnix": 1797969600,
+          "isTurkey": false,
+          "direction": "under",
+          "line": 10.5,
+          "odds": 1.76,
+          "probability": 69,
+          "avgExpected": 6.5,
+          "flashscore": {
+            "homeForm5": "VNDNV",
+            "awayForm5": "VVNVV",
+            "homeRank": null,
+            "homePts": null,
+            "awayRank": null,
+            "awayPts": null,
+            "h2hTotal": 10,
+            "h2hHomeWins": 8,
+            "h2hDraws": 2,
+            "h2hAwayWins": 0,
+            "h2hOver25": 5,
+            "h2hBtts": 3,
+            "avgCorners": 6.5,
+            "avgFouls": 22.3,
+            "avgYellowCards": 4.4
+          }
+        },
+        {
+          "statType": "corners",
+          "matchId": 780157604,
+          "fixtureKey": "almoqaouloun::ghazlelmahalla",
+          "league": "Championnat d'Égypte. Première Ligue",
+          "countryLabel": "Championnat d'Égypte",
+          "homeTeam": "Ghazl El Mahalla",
+          "awayTeam": "Al-Moqaouloun",
+          "homeLogo": "https://v3.traincdn.com/sfiles/logo_teams/bd53ff547b42a1f48064bb37a575fe4b.png",
+          "awayLogo": "https://v3.traincdn.com/sfiles/logo_teams/a0320606000cbe97334f50e6d6f53ebe.png",
+          "kickoffUnix": 1797962400,
+          "isTurkey": false,
+          "direction": "over",
+          "line": 8.5,
+          "odds": 1.75,
+          "probability": 63,
+          "avgExpected": 11,
+          "flashscore": {
+            "homeForm5": "NDDVD",
+            "awayForm5": "DNVVV",
+            "homeRank": 13,
+            "homePts": 11,
+            "awayRank": 8,
+            "awayPts": 15,
+            "h2hTotal": 10,
+            "h2hHomeWins": 1,
+            "h2hDraws": 5,
+            "h2hAwayWins": 4,
+            "h2hOver25": 2,
+            "h2hBtts": 6,
+            "avgCorners": 11,
+            "avgFouls": 24.3,
+            "avgYellowCards": 3.9
+          }
+        }
+      ]
+    }
+  },
+  "vapidKeys": {
+    "publicKey": "BKHtgt5_c54oRG8TYOzf8gOOK8I7tU2zctM9Jeh6JLggfZo8tfpJL8qZ57vNpz2r8AvTAzPInLLAjundVuo3ksQ",
+    "privateKey": "pAhLiAAqqxlsPPLs8JBTteM3qzw-sXwinMfozNNs1Wc",
+    "subject": "mailto:contact@radarmatch.app"
+  },
+  "pushSubscriptions": {},
+  "pushLastDailyDateKey": "2026-12-22",
+  "pushLastResultsKey": "2026-12-22:4:3:0"
+}

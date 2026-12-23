@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile, UI preferences, and notification settings for Radar Match.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "language": { "type": "string", "enum": ["fr", "en", "es", "ar"] },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "statUnits": { "type": "string", "enum": ["european", "decimal"] },
+        "notifLive": { "type": "boolean" },
+        "notifAi": { "type": "boolean" },
+        "notifNews": { "type": "boolean" },
+        "notifOffers": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "language", "theme", "statUnits", "notifLive", "notifAi", "notifNews", "notifOffers", "createdAt", "updatedAt"]
+    },
+    "UserTrackedSignal": {
+      "title": "UserTrackedSignal",
+      "description": "Personal saved or tracked signal in a user's private history subcollection.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchId": { "type": "number" },
+        "sportId": { "type": "number" },
+        "league": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "homeTeam": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "awayTeam": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "marketLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "prediction": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "odds": { "type": "number" },
+        "confidence": { "type": "number" },
+        "tier": { "type": "string", "enum": ["free", "vip"] },
+        "status": { "type": "string", "enum": ["active", "won", "lost", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "matchId", "sportId", "league", "homeTeam", "awayTeam", "marketLabel", "prediction", "odds", "confidence", "tier", "status", "createdAt", "updatedAt"]
+    },
+    "GlobalSignal": {
+      "title": "GlobalSignal",
+      "description": "Admin-published or settled sports signal visible in the Radar Match history.",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "number" },
+        "sportId": { "type": "number" },
+        "league": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "homeTeam": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "awayTeam": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "homeLogo": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "awayLogo": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "marketType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "prediction": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "exactScorePrediction": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "halfTimePrediction": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "odds": { "type": "number" },
+        "confidence": { "type": "number" },
+        "tier": { "type": "string", "enum": ["free", "vip"] },
+        "status": { "type": "string", "enum": ["active", "won", "lost", "cancelled"] },
+        "finalScore": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "isPublic": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["matchId", "sportId", "league", "homeTeam", "awayTeam", "marketType", "prediction", "odds", "confidence", "tier", "status", "isPublic", "createdBy", "createdAt", "updatedAt"]
+    },
+    "PaymentSubmission": {
+      "title": "PaymentSubmission",
+      "description": "Wave / Moov Money payment proof submission with AI verification metadata and manual admin review status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "provider": { "type": "string", "enum": ["wave", "moov"] },
+        "recipientPhone": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "amountFcfa": { "type": "number" },
+        "reference": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "refKey": { "type": "string", "minLength": 4, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "aiVerdict": { "type": "string", "enum": ["verified", "pending_review", "rejected"] },
+        "aiConfidence": { "type": "number" },
+        "aiSummary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["en attente", "validé", "refusé"] },
+        "reviewedBy": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "reviewNote": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "provider", "recipientPhone", "amountFcfa", "reference", "refKey", "aiVerdict", "aiConfidence", "aiSummary", "status", "createdAt", "updatedAt"]
+    },
+    "PaymentReferenceLock": {
+      "title": "PaymentReferenceLock",
+      "description": "Unique reference registry preventing duplicate Wave / Moov Money transaction reference replay.",
+      "type": "object",
+      "properties": {
+        "paymentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "enum": ["wave", "moov"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paymentId", "uid", "provider", "createdAt"]
+    },
+    "VipEntitlement": {
+      "title": "VipEntitlement",
+      "description": "Admin-managed VIP Premium 30-day entitlement record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "plan": { "type": "string", "enum": ["vip_premium_30d"] },
+        "active": { "type": "boolean" },
+        "source": { "type": "string", "enum": ["wave", "moov", "code", "admin"] },
+        "expiresAtMs": { "type": "number" },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "plan", "active", "source", "expiresAtMs", "grantedBy", "updatedAt"]
+    },
+    "VipCodeHashRecord": {
+      "title": "VipCodeHashRecord",
+      "description": "Hashed VIP code metadata managed exclusively by administrators.",
+      "type": "object",
+      "properties": {
+        "codeHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "durationDays": { "type": "number" },
+        "active": { "type": "boolean" },
+        "maxUses": { "type": "number" },
+        "usedCount": { "type": "number" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["codeHash", "label", "durationDays", "active", "maxUses", "usedCount", "createdBy", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Designated Radar Match administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, theme, language, and notification preferences."
+    },
+    "/users/{userId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/UserTrackedSignal" },
+      "description": "User's personally saved/tracked signals."
+    },
+    "/signals/{signalId}": {
+      "schema": { "$ref": "#/entities/GlobalSignal" },
+      "description": "Official settled and active Radar Match signals managed by admins."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentSubmission" },
+      "description": "Wave / Moov Money payment submissions pending or reviewed by admins."
+    },
+    "/paymentRefs/{refKey}": {
+      "schema": { "$ref": "#/entities/PaymentReferenceLock" },
+      "description": "Atomic unique transaction reference registry for anti-replay protection."
+    },
+    "/vipEntitlements/{userId}": {
+      "schema": { "$ref": "#/entities/VipEntitlement" },
+      "description": "Admin-granted VIP Premium 30-day access records."
+    },
+    "/vipCodes/{codeHash}": {
+      "schema": { "$ref": "#/entities/VipCodeHashRecord" },
+      "description": "SHA-256 hashed VIP activation codes managed by admins."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role records."
+    }
+  }
+}

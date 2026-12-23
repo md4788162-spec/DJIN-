@@ -1,0 +1,392 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Startup connection check document
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'djinphassa7@gmail.com' ||
+        request.auth.token.email == 'djinvektor@gmail.com'
+      );
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'role', 'language', 'theme', 'statUnits',
+          'notifLive', 'notifAi', 'notifNews', 'notifOffers',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoUrl', 'role',
+          'language', 'theme', 'statUnits',
+          'notifLive', 'notifAi', 'notifNews', 'notifOffers',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100)) &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+        data.role in ['user', 'admin'] &&
+        data.language in ['fr', 'en', 'es', 'ar'] &&
+        data.theme in ['dark', 'light'] &&
+        data.statUnits in ['european', 'decimal'] &&
+        data.notifLive is bool &&
+        data.notifAi is bool &&
+        data.notifNews is bool &&
+        data.notifOffers is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserTrackedSignal(data) {
+      return data.keys().hasAll([
+          'uid', 'matchId', 'sportId', 'league', 'homeTeam', 'awayTeam',
+          'marketLabel', 'prediction', 'odds', 'confidence', 'tier',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'matchId', 'sportId', 'league', 'homeTeam', 'awayTeam',
+          'marketLabel', 'prediction', 'odds', 'confidence', 'tier',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.matchId is number &&
+        data.sportId is number &&
+        data.league is string && data.league.size() >= 1 && data.league.size() <= 140 &&
+        data.homeTeam is string && data.homeTeam.size() >= 1 && data.homeTeam.size() <= 100 &&
+        data.awayTeam is string && data.awayTeam.size() >= 1 && data.awayTeam.size() <= 100 &&
+        data.marketLabel is string && data.marketLabel.size() >= 1 && data.marketLabel.size() <= 80 &&
+        data.prediction is string && data.prediction.size() >= 1 && data.prediction.size() <= 100 &&
+        data.odds is number && data.odds >= 1 && data.odds <= 1000 &&
+        data.confidence is number && data.confidence >= 0 && data.confidence <= 100 &&
+        data.tier in ['free', 'vip'] &&
+        data.status in ['active', 'won', 'lost', 'cancelled'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGlobalSignal(data) {
+      return data.keys().hasAll([
+          'matchId', 'sportId', 'league', 'homeTeam', 'awayTeam',
+          'marketType', 'prediction', 'odds', 'confidence', 'tier',
+          'status', 'isPublic', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'matchId', 'sportId', 'league', 'homeTeam', 'awayTeam',
+          'homeLogo', 'awayLogo', 'marketType', 'prediction',
+          'exactScorePrediction', 'halfTimePrediction', 'odds', 'confidence',
+          'tier', 'status', 'finalScore', 'isPublic', 'createdBy',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.matchId is number &&
+        data.sportId is number &&
+        data.league is string && data.league.size() >= 1 && data.league.size() <= 140 &&
+        data.homeTeam is string && data.homeTeam.size() >= 1 && data.homeTeam.size() <= 100 &&
+        data.awayTeam is string && data.awayTeam.size() >= 1 && data.awayTeam.size() <= 100 &&
+        (!('homeLogo' in data) || (data.homeLogo is string && data.homeLogo.size() <= 240)) &&
+        (!('awayLogo' in data) || (data.awayLogo is string && data.awayLogo.size() <= 240)) &&
+        data.marketType is string && data.marketType.size() >= 1 && data.marketType.size() <= 60 &&
+        data.prediction is string && data.prediction.size() >= 1 && data.prediction.size() <= 120 &&
+        (!('exactScorePrediction' in data) || (data.exactScorePrediction is string && data.exactScorePrediction.size() <= 40)) &&
+        (!('halfTimePrediction' in data) || (data.halfTimePrediction is string && data.halfTimePrediction.size() <= 80)) &&
+        data.odds is number && data.odds >= 1 && data.odds <= 1000 &&
+        data.confidence is number && data.confidence >= 0 && data.confidence <= 100 &&
+        data.tier in ['free', 'vip'] &&
+        data.status in ['active', 'won', 'lost', 'cancelled'] &&
+        (!('finalScore' in data) || (data.finalScore is string && data.finalScore.size() <= 40)) &&
+        data.isPublic is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPayment(data) {
+      return data.keys().hasAll([
+          'uid', 'provider', 'recipientPhone', 'amountFcfa', 'reference',
+          'refKey', 'aiVerdict', 'aiConfidence', 'aiSummary', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'provider', 'recipientPhone', 'amountFcfa', 'reference',
+          'refKey', 'aiVerdict', 'aiConfidence', 'aiSummary', 'status',
+          'reviewedBy', 'reviewNote', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+        data.provider in ['wave', 'moov'] &&
+        data.recipientPhone is string && data.recipientPhone.size() >= 8 && data.recipientPhone.size() <= 24 &&
+        data.amountFcfa is number && data.amountFcfa == 15000 &&
+        data.reference is string && data.reference.size() >= 4 && data.reference.size() <= 64 &&
+        data.reference.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.refKey is string && data.refKey.size() >= 4 && data.refKey.size() <= 80 &&
+        data.refKey.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.aiVerdict in ['verified', 'pending_review', 'rejected'] &&
+        data.aiConfidence is number && data.aiConfidence >= 0 && data.aiConfidence <= 100 &&
+        data.aiSummary is string && data.aiSummary.size() >= 1 && data.aiSummary.size() <= 500 &&
+        data.status in ['en attente', 'validé', 'refusé'] &&
+        (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 160)) &&
+        (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 300)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentRef(data) {
+      return data.keys().hasAll(['paymentId', 'uid', 'provider', 'createdAt']) &&
+        data.keys().hasOnly(['paymentId', 'uid', 'provider', 'createdAt']) &&
+        isValidId(data.paymentId) &&
+        isValidId(data.uid) &&
+        data.provider in ['wave', 'moov'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidVipEntitlement(data) {
+      return data.keys().hasAll([
+          'uid', 'plan', 'active', 'source', 'expiresAtMs', 'grantedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'plan', 'active', 'source', 'expiresAtMs', 'grantedBy', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.plan == 'vip_premium_30d' &&
+        data.active is bool &&
+        data.source in ['wave', 'moov', 'code', 'admin'] &&
+        data.expiresAtMs is number && data.expiresAtMs > 0 &&
+        data.grantedBy is string && data.grantedBy.size() >= 1 && data.grantedBy.size() <= 160 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidVipCode(data) {
+      return data.keys().hasAll([
+          'codeHash', 'label', 'durationDays', 'active', 'maxUses',
+          'usedCount', 'createdBy', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'codeHash', 'label', 'durationDays', 'active', 'maxUses',
+          'usedCount', 'createdBy', 'createdAt'
+        ]) &&
+        data.codeHash is string && data.codeHash.size() == 64 && data.codeHash.matches('^[a-f0-9]+$') &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+        data.durationDays is number && data.durationDays >= 1 && data.durationDays <= 365 &&
+        data.active is bool &&
+        data.maxUses is number && data.maxUses >= 1 && data.maxUses <= 100000 &&
+        data.usedCount is number && data.usedCount >= 0 &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 160 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'addedBy', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 160 &&
+        data.createdAt is timestamp;
+    }
+
+    // Users & private preferences
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        isOwner(userId) &&
+        incoming().uid == userId &&
+        incoming().role == 'user' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'photoUrl', 'language', 'theme', 'statUnits',
+              'notifLive', 'notifAi', 'notifNews', 'notifOffers', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if false;
+
+      // User's personally tracked signal history
+      match /history/{historyId} {
+        allow get: if isValidId(userId) && isValidId(historyId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && ((isSignedIn() && existing().uid == request.auth.uid && isOwner(userId)) || isAdmin());
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(historyId) &&
+          isOwner(userId) &&
+          isValidUserTrackedSignal(incoming()) &&
+          incoming().uid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(historyId) &&
+          isValidUserTrackedSignal(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().matchId == existing().matchId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            isAdmin() ||
+            (
+              isOwner(userId) &&
+              existing().status == 'active' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(historyId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Official Radar Match signal history (public read for signals marked isPublic, admin write)
+    match /signals/{signalId} {
+      allow get: if isValidId(signalId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(signalId) &&
+        isValidGlobalSignal(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(signalId) &&
+        isValidGlobalSignal(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(signalId);
+    }
+
+    // Wave / Moov Money payment proofs
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(paymentId) &&
+        isValidPayment(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().status == 'en attente' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/paymentRefs/$(incoming().refKey));
+      allow update: if isAdmin() &&
+        isValidId(paymentId) &&
+        isValidPayment(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().reference == existing().reference &&
+        incoming().refKey == existing().refKey &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'reviewedBy', 'reviewNote', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Atomic unique reference lock for anti-replay
+    match /paymentRefs/{refKey} {
+      allow get: if isValidId(refKey) && isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(refKey) &&
+        !exists(/databases/$(database)/documents/paymentRefs/$(refKey)) &&
+        isValidPaymentRef(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        existsAfter(/databases/$(database)/documents/payments/$(incoming().paymentId));
+      allow update, delete: if false;
+    }
+
+    // VIP Entitlements (admin controlled)
+    match /vipEntitlements/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        isValidId(userId) &&
+        isValidVipEntitlement(incoming()) &&
+        incoming().uid == userId &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Hashed VIP codes (admin only)
+    match /vipCodes/{codeHash} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(codeHash) &&
+        isValidVipCode(incoming()) &&
+        incoming().codeHash == codeHash &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(codeHash) &&
+        isValidVipCode(incoming()) &&
+        incoming().codeHash == existing().codeHash &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(codeHash);
+    }
+
+    // Admin directory
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        isValidId(userId) &&
+        isValidAdminRecord(incoming()) &&
+        incoming().uid == userId &&
+        incoming().createdAt == request.time;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+  }
+}

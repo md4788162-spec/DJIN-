@@ -1,0 +1,6 @@
+{
+  "name": "LiveFeed 1x",
+  "description": "Tableau de bord en temps réel des matchs sportifs en direct via le flux 1xBet avec statistiques, cotes et export JSON.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
