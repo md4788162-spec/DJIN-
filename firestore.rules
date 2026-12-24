@@ -226,6 +226,51 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidVipHistoryEntry(data) {
+      return data.keys().hasAll([
+          'id', 'dateKey', 'matchId', 'sportId', 'category', 'categoryLabel',
+          'league', 'homeTeam', 'awayTeam', 'marketCategory', 'selection',
+          'odds', 'confidence', 'status', 'finalScore', 'publishedAt',
+          'settledAt', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'dateKey', 'matchId', 'sportId', 'category', 'categoryLabel',
+          'league', 'homeTeam', 'awayTeam', 'homeLogo', 'awayLogo',
+          'kickoffUnix', 'marketCategory', 'selection', 'secondarySelection',
+          'odds', 'confidence', 'status', 'finalScore', 'halfTimeScore',
+          'publishedAt', 'settledAt', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.dateKey is string && data.dateKey.size() == 10 &&
+        data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.matchId is number &&
+        data.sportId is number &&
+        data.category in [
+          'safe', 'exact', 'first_half', 'top5', 'fifa',
+          'signal', 'free', 'elite', 'yellow_cards', 'fouls', 'corners'
+        ] &&
+        data.categoryLabel is string && data.categoryLabel.size() >= 1 && data.categoryLabel.size() <= 60 &&
+        data.league is string && data.league.size() >= 1 && data.league.size() <= 160 &&
+        data.homeTeam is string && data.homeTeam.size() >= 1 && data.homeTeam.size() <= 120 &&
+        data.awayTeam is string && data.awayTeam.size() >= 1 && data.awayTeam.size() <= 120 &&
+        (!('homeLogo' in data) || (data.homeLogo is string && data.homeLogo.size() <= 300)) &&
+        (!('awayLogo' in data) || (data.awayLogo is string && data.awayLogo.size() <= 300)) &&
+        (!('kickoffUnix' in data) || data.kickoffUnix is number) &&
+        data.marketCategory is string && data.marketCategory.size() >= 1 && data.marketCategory.size() <= 100 &&
+        data.selection is string && data.selection.size() >= 1 && data.selection.size() <= 160 &&
+        (!('secondarySelection' in data) || (data.secondarySelection is string && data.secondarySelection.size() <= 80)) &&
+        data.odds is number && data.odds >= 1 && data.odds <= 1000 &&
+        data.confidence is number && data.confidence >= 0 && data.confidence <= 100 &&
+        data.status in ['won', 'lost', 'cancelled'] &&
+        data.finalScore is string && data.finalScore.size() <= 60 &&
+        (!('halfTimeScore' in data) || (data.halfTimeScore is string && data.halfTimeScore.size() <= 40)) &&
+        data.publishedAt is string && data.publishedAt.size() >= 1 && data.publishedAt.size() <= 60 &&
+        data.settledAt is string && data.settledAt.size() >= 1 && data.settledAt.size() <= 60 &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // Users & private preferences
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -387,6 +432,32 @@ service cloud.firestore {
         incoming().uid == userId &&
         incoming().createdAt == request.time;
       allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Permanently archived finished VIP Élite predictions (readable when finished; admin write only)
+    match /vipHistory/{entryId} {
+      allow get: if isValidId(entryId) && (
+        existing().status in ['won', 'lost', 'cancelled'] || isAdmin()
+      );
+      allow list: if existing().status in ['won', 'lost', 'cancelled'] || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(entryId) &&
+        isValidVipHistoryEntry(incoming()) &&
+        incoming().id == entryId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(entryId) &&
+        isValidVipHistoryEntry(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'finalScore', 'halfTimeScore', 'settledAt', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(entryId);
     }
   }
 }

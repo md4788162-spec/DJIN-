@@ -520,6 +520,36 @@ export interface VipEliteSpecialStatPick {
   flashscore?: VipEliteFlashscoreSummary;
 }
 
+export type VipEliteSportId = 1 | 2 | 3 | 4;
+export type VipEliteSportLabel = 'Football' | 'Hockey sur glace' | 'Basketball' | 'Tennis';
+
+export interface VipEliteMultiSportPick {
+  sportId: VipEliteSportId;
+  sportLabel: VipEliteSportLabel;
+  matchId: number;
+  fixtureKey: string;
+  league: string;
+  homeTeam: string;
+  awayTeam: string;
+  homeLogo: string | null;
+  awayLogo: string | null;
+  kickoffUnix: number;
+  marketCategory: string;
+  selection: string;
+  optionKey: string;
+  odds: number;
+  probability: number;
+  impliedProbability: number;
+  riskLevel: 'faible' | 'modéré' | 'élevé';
+  analysis: string;
+  availableMarkets: string[];
+  availableOptionsCount: number;
+}
+
+export interface VipEliteSafePick extends VipEliteMultiSportPick {
+  minOddsTarget: number;
+}
+
 export interface VipEliteDailyPackRecord {
   packVersion: number;
   dateKey: string;
@@ -535,6 +565,10 @@ export interface VipEliteDailyPackRecord {
   yellowCardsSpecialPicks?: VipEliteSpecialStatPick[];
   foulsSpecialPicks?: VipEliteSpecialStatPick[];
   cornersSpecialPicks?: VipEliteSpecialStatPick[];
+  basketballPicks?: VipEliteMultiSportPick[];
+  tennisPicks?: VipEliteMultiSportPick[];
+  hockeyPicks?: VipEliteMultiSportPick[];
+  safePick?: VipEliteSafePick | null;
 }
 
 const DEFAULT_STORE: ServerStoreData = {
@@ -1322,7 +1356,7 @@ export const FREE_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 heures (réinitialisati
 export const FREE_SIGNAL_WINDOW_MS = 60 * 60 * 1000; // 1 heure (1 signal gratuit / 1h)
 export const VIP_SIGNAL_WINDOW_MS = 2 * 60 * 60 * 1000; // 2 heures (1 signal VIP / 2h)
 export const VIP_WINDOW_MS = VIP_SIGNAL_WINDOW_MS;
-export const FREE_FOOTBALL_DAILY_LIMIT = 1;
+export const FREE_FOOTBALL_DAILY_LIMIT = 2;
 export const FREE_BASKETBALL_DAILY_LIMIT = 1;
 export const FREE_MATCH_LIMIT = FREE_FOOTBALL_DAILY_LIMIT + FREE_BASKETBALL_DAILY_LIMIT;
 
@@ -1460,7 +1494,7 @@ export function consumeFreeMatchQuota(
   if (sportCategory === 'other') {
     return buildSnapshot(
       false,
-      'Ce sport est réservé à l’Abonnement VIP Premium. Accès gratuit du jour : 1 match Football + 1 match Basket par numéro de compte.'
+      'Ce sport est réservé à l’Abonnement VIP Premium. Accès gratuit du jour : 2 matchs Football + 1 match Basket (3 matchs gratuits/jour) par numéro de compte.'
     );
   }
 
@@ -1471,7 +1505,7 @@ export function consumeFreeMatchQuota(
     if (footballMatchIds.length >= FREE_FOOTBALL_DAILY_LIMIT) {
       return buildSnapshot(
         false,
-        'Votre match de Football gratuit du jour est déjà utilisé pour ce numéro de compte. Passez à l’Abonnement VIP Premium pour débloquer tous les détails.'
+        'Vos 2 matchs de Football gratuits du jour sont déjà utilisés pour ce numéro de compte. Passez à l’Abonnement VIP Premium pour débloquer tous les détails.'
       );
     }
     footballMatchIds.push(matchId);
@@ -2243,6 +2277,39 @@ export function listGeneratedCoupons(subjectId: string): GeneratedCouponRecord[]
   return Array.isArray(list) ? list : [];
 }
 
+export function deleteGeneratedCoupon(
+  subjectId: string,
+  couponId: string
+): { deleted: boolean; deletedId: string | null; coupons: GeneratedCouponRecord[] } {
+  const store = loadStore();
+  const existing = Array.isArray(store.generatedCoupons[subjectId])
+    ? store.generatedCoupons[subjectId]
+    : [];
+  const next = existing.filter((c) => c.id !== couponId);
+  if (next.length === existing.length) {
+    return { deleted: false, deletedId: null, coupons: existing };
+  }
+  store.generatedCoupons[subjectId] = next;
+  saveStore(store);
+  return { deleted: true, deletedId: couponId, coupons: next };
+}
+
+export function deleteLastGeneratedCoupon(
+  subjectId: string
+): { deleted: boolean; deletedId: string | null; coupons: GeneratedCouponRecord[] } {
+  const store = loadStore();
+  const existing = Array.isArray(store.generatedCoupons[subjectId])
+    ? store.generatedCoupons[subjectId]
+    : [];
+  if (existing.length === 0) {
+    return { deleted: false, deletedId: null, coupons: [] };
+  }
+  const [removed, ...rest] = existing;
+  store.generatedCoupons[subjectId] = rest;
+  saveStore(store);
+  return { deleted: true, deletedId: removed.id, coupons: rest };
+}
+
 export const VIP_DAILY_PACK_VERSION = 2;
 
 export function getVipDailyPack(dateKey: string): VipDailyPackRecord | null {
@@ -2639,6 +2706,64 @@ function collectVipEliteHistoryEntries(pack: VipEliteDailyPackRecord): VipHistor
   pushSpecialStats(pack.foulsSpecialPicks, 'fouls', 'Fautes', 'Fautes (+/-)', 'fouls');
   pushSpecialStats(pack.cornersSpecialPicks, 'corners', 'Corners', 'Corners (+/-)', 'corners');
 
+  const pushMultiSport = (list: VipEliteMultiSportPick[] | undefined, idPrefix: string) => {
+    for (const m of list ?? []) {
+      if (!m.selection || !m.odds) continue;
+      entries.push({
+        id: `elite:${dateKey}:${idPrefix}:${m.matchId}`,
+        dateKey,
+        matchId: m.matchId,
+        sportId: m.sportId,
+        category: 'elite',
+        categoryLabel: m.sportLabel,
+        league: m.league,
+        homeTeam: m.homeTeam,
+        awayTeam: m.awayTeam,
+        homeLogo: m.homeLogo,
+        awayLogo: m.awayLogo,
+        kickoffUnix: m.kickoffUnix,
+        marketCategory: m.marketCategory || 'Marché 1xBet',
+        selection: m.selection,
+        odds: m.odds,
+        confidence: m.probability ?? 0,
+        status: 'pending',
+        finalScore: '',
+        publishedAt,
+        settledAt: null,
+      });
+    }
+  };
+
+  pushMultiSport(pack.basketballPicks, 'basket');
+  pushMultiSport(pack.tennisPicks, 'tennis');
+  pushMultiSport(pack.hockeyPicks, 'hockey');
+
+  if (pack.safePick && pack.safePick.selection && pack.safePick.odds) {
+    const sp = pack.safePick;
+    entries.push({
+      id: `elite:${dateKey}:safe:${sp.matchId}`,
+      dateKey,
+      matchId: sp.matchId,
+      sportId: sp.sportId,
+      category: 'safe',
+      categoryLabel: `Safe 1.80+ · ${sp.sportLabel}`,
+      league: sp.league,
+      homeTeam: sp.homeTeam,
+      awayTeam: sp.awayTeam,
+      homeLogo: sp.homeLogo,
+      awayLogo: sp.awayLogo,
+      kickoffUnix: sp.kickoffUnix,
+      marketCategory: sp.marketCategory || 'Marché 1xBet',
+      selection: sp.selection,
+      odds: sp.odds,
+      confidence: sp.probability ?? 0,
+      status: 'pending',
+      finalScore: '',
+      publishedAt,
+      settledAt: null,
+    });
+  }
+
   return entries;
 }
 
@@ -2649,18 +2774,9 @@ function mergeVipElitePackIntoStoreHistory(
   let dirty = false;
   const entries = collectVipEliteHistoryEntries(pack);
   for (const entry of entries) {
-    const existing = store.vipHistoryEntries[entry.id];
-    if (!existing) {
+    // Strictly immutable once recorded: never overwrite analysis, odds, selection, or kickoff
+    if (!store.vipHistoryEntries[entry.id]) {
       store.vipHistoryEntries[entry.id] = entry;
-      dirty = true;
-    } else if (existing.status === 'pending') {
-      store.vipHistoryEntries[entry.id] = {
-        ...entry,
-        status: existing.status,
-        finalScore: existing.finalScore,
-        halfTimeScore: existing.halfTimeScore,
-        settledAt: existing.settledAt,
-      };
       dirty = true;
     }
   }
@@ -2742,7 +2858,7 @@ export function applyVipHistorySettlements(
   return changed;
 }
 
-export const FREE_DAILY_PICKS_VERSION = 2;
+export const FREE_DAILY_PICKS_VERSION = 3;
 
 export function getFreeDailyPicks(dateKey = getTodayDateKey()): FreeDailyPicksRecord | null {
   const store = loadStore();
@@ -2847,25 +2963,74 @@ export function getVipEliteDailyPack(dateKey = getTodayDateKey()): VipEliteDaily
   return map[dateKey] ?? null;
 }
 
+export function backfillVipEliteMultiSportSections(
+  dateKey: string,
+  patch: {
+    basketballPicks?: VipEliteMultiSportPick[];
+    tennisPicks?: VipEliteMultiSportPick[];
+    hockeyPicks?: VipEliteMultiSportPick[];
+    safePick?: VipEliteSafePick | null;
+  }
+): VipEliteDailyPackRecord | null {
+  const store = loadStore();
+  const existing = store.vipEliteDailyPicks?.[dateKey];
+  if (!existing || existing.status !== 'ready') return existing ?? null;
+
+  let dirty = false;
+  if (existing.basketballPicks === undefined && patch.basketballPicks !== undefined) {
+    existing.basketballPicks = patch.basketballPicks;
+    dirty = true;
+  }
+  if (existing.tennisPicks === undefined && patch.tennisPicks !== undefined) {
+    existing.tennisPicks = patch.tennisPicks;
+    dirty = true;
+  }
+  if (existing.hockeyPicks === undefined && patch.hockeyPicks !== undefined) {
+    existing.hockeyPicks = patch.hockeyPicks;
+    dirty = true;
+  }
+  if (existing.safePick === undefined && patch.safePick !== undefined) {
+    existing.safePick = patch.safePick;
+    dirty = true;
+  }
+
+  if (mergeVipElitePackIntoStoreHistory(store, existing)) {
+    dirty = true;
+  }
+  if (dirty) {
+    saveStore(store);
+  }
+  return existing;
+}
+
 export function saveVipEliteDailyPack(record: VipEliteDailyPackRecord): VipEliteDailyPackRecord {
   const store = loadStore();
   if (!store.vipEliteDailyPicks) {
     store.vipEliteDailyPicks = {};
   }
+  // Never replace or change an already-saved ready VIP Élite pack for the same day
+  const existing = store.vipEliteDailyPicks[record.dateKey];
+  if (existing && existing.status === 'ready') {
+    if (mergeVipElitePackIntoStoreHistory(store, existing)) {
+      saveStore(store);
+    }
+    return existing;
+  }
+
   store.vipEliteDailyPicks[record.dateKey] = record;
   if (record.status === 'ready') {
     mergeVipElitePackIntoStoreHistory(store, record);
   }
 
   const keys = Object.keys(store.vipEliteDailyPicks).sort((a, b) => b.localeCompare(a));
-  if (keys.length > 14) {
-    for (const oldKey of keys.slice(14)) {
+  if (keys.length > 60) {
+    for (const oldKey of keys.slice(60)) {
       delete store.vipEliteDailyPicks[oldKey];
     }
   }
 
   const allEntries = Object.values(store.vipHistoryEntries);
-  if (allEntries.length > 600) {
+  if (allEntries.length > 2000) {
     allEntries.sort(
       (a, b) =>
         b.dateKey.localeCompare(a.dateKey) ||
@@ -2873,7 +3038,7 @@ export function saveVipEliteDailyPack(record: VipEliteDailyPackRecord): VipElite
         b.publishedAt.localeCompare(a.publishedAt)
     );
     const trimmed: Record<string, VipHistoryRecord> = {};
-    for (const e of allEntries.slice(0, 600)) {
+    for (const e of allEntries.slice(0, 2000)) {
       trimmed[e.id] = e;
     }
     store.vipHistoryEntries = trimmed;

@@ -22,6 +22,8 @@ import {
   FREE_WINDOW_MS,
   getFreeCouponQuota,
   getFreeDailyPicks,
+  deleteGeneratedCoupon,
+  deleteLastGeneratedCoupon,
   getFreeQuotaInfo,
   getLatestVipDailyPack,
   getPushSubscriptionByEndpoint,
@@ -45,6 +47,7 @@ import {
   resolveCuratedSignalsForSlot,
   resolveSubjectId,
   reviewServerPaymentRef,
+  backfillVipEliteMultiSportSections,
   saveFreeDailyPicks,
   saveGeneratedCoupon,
   saveVipDailyPack,
@@ -76,6 +79,7 @@ import {
 import {
   buildVipElitePayload,
   generateVipEliteDailyPack,
+  generateVipEliteMultiSportSections,
   VIP_ELITE_PACK_VERSION,
 } from './server/vipEliteService.ts';
 import {
@@ -864,10 +868,10 @@ async function fetch1xBetFinished(
 ) {
   const safeOffset = Math.min(7, Math.max(0, dayOffset));
   const normalizedPriority = Array.isArray(priorityLeagueNames)
-    ? Array.from(new Set(priorityLeagueNames.map((n) => n.toLowerCase().trim()).filter(Boolean))).slice(0, 12)
+    ? Array.from(new Set(priorityLeagueNames.map((n) => n.toLowerCase().trim()).filter(Boolean))).slice(0, 40)
     : [];
   const hasPriority = normalizedPriority.length > 0;
-  const priorityKey = hasPriority ? normalizedPriority.slice().sort().join('|').slice(0, 120) : 'top';
+  const priorityKey = hasPriority ? normalizedPriority.slice().sort().join('|').slice(0, 240) : 'top';
   const cacheKey = `finished:${sports}:${lng}:${safeOffset}:${champId ?? priorityKey}`;
   const cached = feedCache.get(cacheKey);
   const now = Date.now();
@@ -919,11 +923,14 @@ async function fetch1xBetFinished(
       const matchedIds = allChamps
         .filter((c) => {
           const cn = (c.name || '').toLowerCase();
-          return normalizedPriority.some((t) => cn.includes(t) || t.includes(cn));
+          return normalizedPriority.some((t) => cn === t || cn.includes(t) || t.includes(cn));
         })
         .map((c) => c.id);
-      const fallbackIds = allChamps.slice(0, 8).map((c) => c.id);
-      targetChampIds = Array.from(new Set([...matchedIds, ...fallbackIds])).slice(0, 14);
+      if (matchedIds.length > 0) {
+        targetChampIds = Array.from(new Set(matchedIds)).slice(0, 35);
+      } else {
+        targetChampIds = allChamps.slice(0, 10).map((c) => c.id);
+      }
     } else {
       targetChampIds = allChamps.slice(0, 8).map((c) => c.id);
     }
@@ -1094,7 +1101,18 @@ async function settlePendingVipHistory(forceFresh = false): Promise<number> {
       for (const [sId, items] of bySport.entries()) {
         const leagueHints = Array.from(new Set(items.map((x) => x.league).filter(Boolean)));
         const batches: FinishedGameSettlementItem[] = [];
-        for (const dayOffset of sId === 85 ? [0] : [0, 1]) {
+        let maxDaysBack = sId === 85 ? 0 : 1;
+        if (sId !== 85) {
+          for (const item of items) {
+            if (item.kickoffUnix) {
+              const ageDays = Math.floor((nowSec - item.kickoffUnix) / 86400) + 1;
+              if (ageDays > maxDaysBack) maxDaysBack = Math.min(3, ageDays);
+            }
+          }
+        }
+        const dayOffsets: number[] = [];
+        for (let d = 0; d <= maxDaysBack; d += 1) dayOffsets.push(d);
+        for (const dayOffset of dayOffsets) {
           try {
             const res = await fetch1xBetFinished(sId, 'fr', dayOffset, null, forceFresh, leagueHints);
             const list = ((res.payload as { items?: FinishedGameSettlementItem[] })?.items ?? []);
@@ -1267,11 +1285,46 @@ async function ensureTodayVipEliteDailyPack(force = false): Promise<VipEliteDail
   const dateKey = new Date().toISOString().slice(0, 10);
   const existing = getVipEliteDailyPack(dateKey);
 
-  // Strictly once per day when ready and on latest packVersion
-  if (!force && existing && existing.packVersion === VIP_ELITE_PACK_VERSION) {
-    if (existing.status === 'ready') {
+  // Strictly immutable once saved as ready for today: NEVER overwrite existing football/special picks.
+  // Only append missing multi-sport (Basket 2, Tennis 2, Hockey 2) & Safe (1.80+) sections once!
+  if (existing && existing.status === 'ready') {
+    const missingMultiSport =
+      existing.basketballPicks === undefined ||
+      existing.tennisPicks === undefined ||
+      existing.hockeyPicks === undefined ||
+      existing.safePick === undefined;
+    if (!missingMultiSport) {
       return existing;
     }
+    if (vipEliteInFlight) return vipEliteInFlight;
+    vipEliteInFlight = (async () => {
+      try {
+        const [fbRes, bkRes, tnRes, hkRes] = await Promise.all([
+          fetch1xBetFeed('upcoming', 1, 250, 'fr', 1800, false).catch(() => null),
+          fetch1xBetFeed('upcoming', 3, 150, 'fr', 1800, false).catch(() => null),
+          fetch1xBetFeed('upcoming', 4, 150, 'fr', 1800, false).catch(() => null),
+          fetch1xBetFeed('upcoming', 2, 150, 'fr', 1800, false).catch(() => null),
+        ]);
+        const extractValue = (r: typeof fbRes) =>
+          ((r?.data as { Value?: RawSportFixture[] })?.Value ?? []) as RawSportFixture[];
+        const multiSport = generateVipEliteMultiSportSections({
+          dateKey,
+          footballFixtures: extractValue(fbRes),
+          basketballFixtures: extractValue(bkRes),
+          tennisFixtures: extractValue(tnRes),
+          hockeyFixtures: extractValue(hkRes),
+        });
+        return backfillVipEliteMultiSportSections(dateKey, multiSport) ?? existing;
+      } catch {
+        return existing;
+      } finally {
+        vipEliteInFlight = null;
+      }
+    })();
+    return vipEliteInFlight;
+  }
+
+  if (!force && existing && existing.status === 'no_matches_today') {
     // If today had 0 matches, retry only after 15 minutes in case fixtures appear later
     const ageMs = Date.now() - Date.parse(existing.publishedAt);
     if (Number.isFinite(ageMs) && ageMs < 15 * 60 * 1000) {
@@ -1289,12 +1342,21 @@ async function ensureTodayVipEliteDailyPack(force = false): Promise<VipEliteDail
 
   vipEliteInFlight = (async () => {
     try {
-      // Pull broad upcoming Football feed for today (up to 300 real 1xBet matches, next 30h)
-      const upcomingRes = await fetch1xBetFeed('upcoming', 1, 300, 'fr', 1800, force).catch(() => null);
-      const rawUpcoming = ((upcomingRes?.data as { Value?: RawSportFixture[] })?.Value ?? []) as RawSportFixture[];
+      // Pull broad real 1xBet upcoming feeds for Football, Basketball, Tennis, and Hockey (next 30h)
+      const [upcomingRes, bkRes, tnRes, hkRes] = await Promise.all([
+        fetch1xBetFeed('upcoming', 1, 300, 'fr', 1800, force).catch(() => null),
+        fetch1xBetFeed('upcoming', 3, 150, 'fr', 1800, force).catch(() => null),
+        fetch1xBetFeed('upcoming', 4, 150, 'fr', 1800, force).catch(() => null),
+        fetch1xBetFeed('upcoming', 2, 150, 'fr', 1800, force).catch(() => null),
+      ]);
+      const extractValue = (r: typeof upcomingRes) =>
+        ((r?.data as { Value?: RawSportFixture[] })?.Value ?? []) as RawSportFixture[];
       const generated = await generateVipEliteDailyPack({
         dateKey,
-        upcomingFixtures: rawUpcoming,
+        upcomingFixtures: extractValue(upcomingRes),
+        basketballFixtures: extractValue(bkRes),
+        tennisFixtures: extractValue(tnRes),
+        hockeyFixtures: extractValue(hkRes),
       });
       vipEliteCooldownUntilMs = 0;
       const saved = saveVipEliteDailyPack(generated);
@@ -2145,7 +2207,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  // Match detail access check (VIP unlocked vs Free daily 1 Football + 1 Basketball per account)
+  // Match detail access check (VIP unlocked vs Free daily 2 Football + 1 Basketball = 3/day per account)
   app.post('/api/match/access', async (req, res) => {
     try {
       const ctx = await resolveRequestContext(req);
@@ -2224,7 +2286,7 @@ export function createApiApp(): express.Express {
           res.status(403).json({
             error:
               quota.reason ||
-              'Quota gratuit du jour atteint (1 match Football + 1 match Basket par numéro de compte). Passez à VIP Premium.',
+              'Quota gratuit du jour atteint (2 matchs Football + 1 match Basket, soit 3 matchs gratuits/jour par numéro de compte). Passez à VIP Premium.',
             quotaExceeded: true,
             authExpired: ctx.authExpired,
             sportCategory: quota.sportCategory,
@@ -2406,7 +2468,7 @@ export function createApiApp(): express.Express {
             res.status(403).json({
               error:
                 quota.reason ||
-                'Détails du match réservés à l’Abonnement VIP Premium (Gratuit : 1 Football + 1 Basket / jour par compte).',
+                'Détails du match réservés à l’Abonnement VIP Premium (Gratuit : 2 Football + 1 Basket = 3 matchs / jour par compte).',
               quotaExceeded: true,
               authExpired: ctx.authExpired,
               quota,
@@ -2474,7 +2536,7 @@ export function createApiApp(): express.Express {
             res.status(403).json({
               error:
                 quota.reason ||
-                'Détails du match réservés à l’Abonnement VIP Premium (Gratuit : 1 Football + 1 Basket / jour par compte).',
+                'Détails du match réservés à l’Abonnement VIP Premium (Gratuit : 2 Football + 1 Basket = 3 matchs / jour par compte).',
               quotaExceeded: true,
               authExpired: ctx.authExpired,
               quota,
@@ -2513,6 +2575,45 @@ export function createApiApp(): express.Express {
       isVip: isVipUser,
       freeCouponQuota: getFreeCouponQuota(ctx.subjectId),
       coupons: listGeneratedCoupons(ctx.subjectId),
+    });
+  });
+
+  app.delete('/api/coupons/last', async (req, res) => {
+    const ctx = await resolveRequestContext(req);
+    const result = deleteLastGeneratedCoupon(ctx.subjectId);
+    if (!result.deleted) {
+      res.status(404).json({
+        error: 'Aucun coupon à supprimer.',
+        coupons: result.coupons,
+      });
+      return;
+    }
+    res.json({
+      ok: true,
+      deletedId: result.deletedId,
+      coupons: result.coupons,
+    });
+  });
+
+  app.delete('/api/coupons/:id', async (req, res) => {
+    const ctx = await resolveRequestContext(req);
+    const couponId = String(req.params.id ?? '').trim();
+    if (!couponId || couponId.length > 128) {
+      res.status(400).json({ error: 'Identifiant de coupon invalide.' });
+      return;
+    }
+    const result = deleteGeneratedCoupon(ctx.subjectId, couponId);
+    if (!result.deleted) {
+      res.status(404).json({
+        error: 'Coupon introuvable.',
+        coupons: result.coupons,
+      });
+      return;
+    }
+    res.json({
+      ok: true,
+      deletedId: result.deletedId,
+      coupons: result.coupons,
     });
   });
 
@@ -2780,7 +2881,7 @@ export function createApiApp(): express.Express {
     });
   });
 
-  // Daily Automatic Free Picks (1 Football + 1 Basketball once per day for everyone at top of Home)
+  // Daily Automatic Free Picks (2 Football + 1 Basketball = 3/day once per day for everyone at top of Home)
   app.get('/api/free/daily-picks', async (req, res) => {
     try {
       const forceFresh = req.query.fresh === '1' || req.query.fresh === 'true';
@@ -3390,7 +3491,7 @@ export function createApiApp(): express.Express {
       let pack = getVipEliteDailyPack(dateKey);
       let errorMsg: string | null = null;
 
-      if (!pack || pack.packVersion !== VIP_ELITE_PACK_VERSION) {
+      if (!pack) {
         try {
           pack = await ensureTodayVipEliteDailyPack(false);
         } catch (err) {
@@ -3401,7 +3502,22 @@ export function createApiApp(): express.Express {
         if (!Number.isFinite(ageMs) || ageMs >= 15 * 60 * 1000) {
           pack = await ensureTodayVipEliteDailyPack(false);
         }
+      } else if (
+        pack.status === 'ready' &&
+        (pack.basketballPicks === undefined ||
+          pack.tennisPicks === undefined ||
+          pack.hockeyPicks === undefined ||
+          pack.safePick === undefined)
+      ) {
+        try {
+          pack = await ensureTodayVipEliteDailyPack(false);
+        } catch {
+          // Keep existing locked pack cleanly
+        }
       }
+
+      // Trigger non-blocking real-time settlement so finished matches record into Historique
+      void settlePendingVipHistory(false).catch(() => 0);
 
       res.json(
         buildVipElitePayload({
@@ -3426,6 +3542,20 @@ export function createApiApp(): express.Express {
       return;
     }
     const dateKey = new Date().toISOString().slice(0, 10);
+    const existing = getVipEliteDailyPack(dateKey);
+    if (existing && existing.status === 'ready') {
+      res.json(
+        buildVipElitePayload({
+          pack: existing,
+          dateKey,
+          isVip: true,
+          isAdmin: true,
+          generating: false,
+          error: null,
+        })
+      );
+      return;
+    }
     try {
       vipEliteCooldownUntilMs = 0;
       const pack = await ensureTodayVipEliteDailyPack(true);
@@ -3677,6 +3807,9 @@ async function startServer() {
       void runBackgroundSignalSync();
       void runDailyVipPackScheduler();
     }, 2500);
+    setInterval(() => {
+      void settlePendingVipHistory(false).catch(() => 0);
+    }, 60 * 1000);
     setInterval(() => {
       void runBackgroundSignalSync();
     }, 90 * 1000);

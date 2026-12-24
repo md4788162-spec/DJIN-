@@ -51,7 +51,10 @@ export interface AnalysisVerificationResult {
   actualHome: number;
   actualAway: number;
   predictedScore: string;
+  predictedScore2: string | null;
   exactScoreHit: boolean;
+  exactScoreHit1: boolean;
+  exactScoreHit2: boolean;
   probableResultCode: 'V1' | 'X' | 'V2' | '—';
   confidence: number;
   predictabilityLabel: string;
@@ -503,7 +506,23 @@ export function evaluateAnalysisAgainstResult(
 
   const predPair = parsePairNumbers(a.finalExactScore);
   const predictedScore = predPair ? `${predPair[0]} - ${predPair[1]}` : a.finalExactScore || '—';
-  const exactScoreHit = Boolean(predPair && predPair[0] === actualHome && predPair[1] === actualAway);
+  const exactScoreHit1 = Boolean(predPair && predPair[0] === actualHome && predPair[1] === actualAway);
+
+  let predPair2: [number, number] | null = null;
+  let predictedScore2: string | null = null;
+  if (Array.isArray(a.possibleScores)) {
+    for (const candidate of a.possibleScores) {
+      const parsed = parsePairNumbers(candidate?.score);
+      if (!parsed) continue;
+      if (!predPair || parsed[0] !== predPair[0] || parsed[1] !== predPair[1]) {
+        predPair2 = parsed;
+        predictedScore2 = `${parsed[0]} - ${parsed[1]}`;
+        break;
+      }
+    }
+  }
+  const exactScoreHit2 = Boolean(predPair2 && predPair2[0] === actualHome && predPair2[1] === actualAway);
+  const exactScoreHit = exactScoreHit1 || exactScoreHit2;
 
   const oneXTwoSide = infer1x2Outcome(a.oneXTwoPick, snapshot.homeTeam, snapshot.awayTeam);
   const probableResultCode: 'V1' | 'X' | 'V2' | '—' =
@@ -657,7 +676,10 @@ export function evaluateAnalysisAgainstResult(
     actualHome,
     actualAway,
     predictedScore,
+    predictedScore2,
     exactScoreHit,
+    exactScoreHit1,
+    exactScoreHit2,
     probableResultCode,
     confidence: baseConf,
     predictabilityLabel,

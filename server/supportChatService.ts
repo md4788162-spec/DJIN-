@@ -55,7 +55,7 @@ Connaissances exactes de l'application Radar Match :
 
 3. Compte, Connexion & Accès gratuit :
    - L'utilisateur se connecte avec son numéro WhatsApp (ex: +223...) et un code PIN (6 chiffres) dans Paramètres (ou depuis la fenêtre de connexion).
-   - Plan gratuit : 1 match Football + 1 match Basket analysables par jour par numéro de compte et 1 coupon par jour.
+   - Plan gratuit : 3 matchs gratuits par jour (2 matchs Football + 1 match Basket analysables par numéro de compte) et 1 coupon par jour.
    - VIP Premium : accès illimité à toutes les analyses Gold, tous les sports et tous les coupons.
 
 4. Paiements Wave / Moov Money & Activation VIP :

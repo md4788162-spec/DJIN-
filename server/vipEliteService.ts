@@ -9,8 +9,12 @@ import type {
   VipEliteFlashscoreSummary,
   VipEliteHighExactScoreOption,
   VipEliteHighExactScorePick,
+  VipEliteMultiSportPick,
   VipElitePickRecord,
+  VipEliteSafePick,
   VipEliteSpecialStatPick,
+  VipEliteSportId,
+  VipEliteSportLabel,
   VipEliteStatPick,
 } from './radarStore.ts';
 
@@ -1003,9 +1007,447 @@ Règles strictes :
   throw new Error(`Analyse Gemini indisponible : ${msg}`);
 }
 
+export const VIP_ELITE_SAFE_MIN_ODDS = 1.8;
+
+const EXCLUDED_MULTI_NOISE_RE =
+  /esports?|esoccer|cyber|\bvirtual\b|virtuel|\bsrl\b|simulated|short\s*football|alt\.\s*matches|special|statistiques|team\s*vs|teams\s*vs|duels?\s*de\s*joueurs|u1[4-9]\b|youth|junior|boys|girls|simulated\s*reality|3x3\s*cyber|e-?basketball|e-?hockey|e-?tennis|table\s*tennis|ip\s*cup/i;
+
+function isValidRealMultiSportFixture(
+  m: RawSportFixture,
+  nowSec: number,
+  targetDateKey: string,
+  allowNextDayFallback: boolean
+): boolean {
+  if (!m?.I || !m.O1 || !m.O2) return false;
+  if (typeof m.S !== 'number' || !Number.isFinite(m.S)) return false;
+  if (m.S <= nowSec + 5 * 60) return false;
+  if (m.S > nowSec + 36 * 3600) return false;
+  if (!allowNextDayFallback && getDateKeyFromUnix(m.S) !== targetDateKey) return false;
+  const league = m.L || '';
+  const teams = `${m.O1} ${m.O2}`;
+  if (EXCLUDED_MULTI_NOISE_RE.test(league) || EXCLUDED_MULTI_NOISE_RE.test(teams)) return false;
+  if (EXCLUDED_VIRTUAL_RE.test(league) || EXCLUDED_VIRTUAL_RE.test(teams)) return false;
+  if (!Array.isArray(m.E) || m.E.length === 0) return false;
+  return true;
+}
+
+function extractMultiSportOptionsFromRaw(
+  fixture: RawSportFixture,
+  sportId: VipEliteSportId
+): VerifiedOneXBetOption[] {
+  if (sportId === 1) return extractVerifiedOptionsFromRaw(fixture);
+  const events = Array.isArray(fixture.E) ? fixture.E : [];
+  const home = (fixture.O1 || 'Domicile').trim();
+  const away = (fixture.O2 || 'Extérieur').trim();
+  const options: VerifiedOneXBetOption[] = [];
+  const seenKeys = new Set<string>();
+
+  const pushOpt = (opt: VerifiedOneXBetOption) => {
+    if (!Number.isFinite(opt.odds) || opt.odds < 1.15 || opt.odds > 12) return;
+    if (seenKeys.has(opt.optionKey)) return;
+    seenKeys.add(opt.optionKey);
+    options.push({
+      ...opt,
+      odds: roundOdd(opt.odds),
+      impliedProbPct: Math.max(8, Math.min(90, Math.round(opt.impliedProbPct))),
+    });
+  };
+
+  const findOdd = (g: number, t: number, p?: number): number | null => {
+    const hit = events.find(
+      (e) =>
+        e.G === g &&
+        e.T === t &&
+        typeof e.C === 'number' &&
+        e.C > 1.0 &&
+        (p === undefined || Math.abs((e.P ?? 0) - p) < 0.01)
+    );
+    return hit?.C ?? null;
+  };
+
+  const isTwoWay = sportId === 3 || sportId === 4;
+  const w1 = findOdd(1, 1);
+  const draw = isTwoWay ? null : findOdd(1, 2);
+  const w2 = findOdd(1, 3);
+  const sumMain = (w1 ? 1 / w1 : 0) + (draw ? 1 / draw : 0) + (w2 ? 1 / w2 : 0);
+
+  if (w1) {
+    pushOpt({
+      optionKey: '1X2_1',
+      marketCategory: isTwoWay ? 'Vainqueur' : '1X2',
+      selection: `Victoire ${home}`,
+      odds: w1,
+      impliedProbPct: sumMain > 0 ? ((1 / w1) / sumMain) * 100 : (1 / w1) * 94,
+    });
+  }
+  if (draw) {
+    pushOpt({
+      optionKey: '1X2_X',
+      marketCategory: '1X2',
+      selection: 'Match nul',
+      odds: draw,
+      impliedProbPct: sumMain > 0 ? ((1 / draw) / sumMain) * 100 : (1 / draw) * 94,
+    });
+  }
+  if (w2) {
+    pushOpt({
+      optionKey: '1X2_2',
+      marketCategory: isTwoWay ? 'Vainqueur' : '1X2',
+      selection: `Victoire ${away}`,
+      odds: w2,
+      impliedProbPct: sumMain > 0 ? ((1 / w2) / sumMain) * 100 : (1 / w2) * 94,
+    });
+  }
+
+  // Double chance (Hockey / Football)
+  if (!isTwoWay) {
+    const dc1X = findOdd(8, 4);
+    const dc12 = findOdd(8, 5);
+    const dc2X = findOdd(8, 6);
+    if (dc1X) {
+      pushOpt({
+        optionKey: 'DC_1X',
+        marketCategory: 'Double chance',
+        selection: `1X (${home} ou Nul)`,
+        odds: dc1X,
+        impliedProbPct: (1 / dc1X) * 94,
+      });
+    }
+    if (dc12) {
+      pushOpt({
+        optionKey: 'DC_12',
+        marketCategory: 'Double chance',
+        selection: `12 (${home} ou ${away})`,
+        odds: dc12,
+        impliedProbPct: (1 / dc12) * 94,
+      });
+    }
+    if (dc2X) {
+      pushOpt({
+        optionKey: 'DC_X2',
+        marketCategory: 'Double chance',
+        selection: `X2 (Nul ou ${away})`,
+        odds: dc2X,
+        impliedProbPct: (1 / dc2X) * 94,
+      });
+    }
+  }
+
+  // Total (Points for Basket, Jeux for Tennis, Buts for Hockey)
+  const unit = sportId === 3 ? 'points' : sportId === 4 ? 'jeux' : 'buts';
+  const minLine = sportId === 3 ? 105 : sportId === 4 ? 14 : 2.5;
+  const maxLine = sportId === 3 ? 270 : sportId === 4 ? 52 : 8.5;
+  const totalLabel = sportId === 3 ? 'Total points' : sportId === 4 ? 'Total jeux' : 'Total buts';
+
+  const lineScores = new Map<number, number>();
+  for (const e of events) {
+    if (e.G === 17 && (e.T === 9 || e.T === 10) && typeof e.P === 'number' && typeof e.C === 'number') {
+      if (e.P < minLine || e.P > maxLine) continue;
+      const dist = Math.abs(e.C - 1.88);
+      const prev = lineScores.get(e.P);
+      if (prev === undefined || dist < prev) lineScores.set(e.P, dist);
+    }
+  }
+  const bestLines = Array.from(lineScores.entries())
+    .sort((a, b) => a[1] - b[1])
+    .slice(0, 3)
+    .map(([line]) => line);
+
+  for (const line of bestLines) {
+    const ov = findOdd(17, 9, line);
+    const un = findOdd(17, 10, line);
+    if (ov) {
+      pushOpt({
+        optionKey: `OVER_${line}`,
+        marketCategory: totalLabel,
+        selection: `Plus de ${line} ${unit}`,
+        odds: ov,
+        impliedProbPct: normalizePairProb(ov, un, 'a'),
+      });
+    }
+    if (un) {
+      pushOpt({
+        optionKey: `UNDER_${line}`,
+        marketCategory: totalLabel,
+        selection: `Moins de ${line} ${unit}`,
+        odds: un,
+        impliedProbPct: normalizePairProb(ov, un, 'b'),
+      });
+    }
+  }
+
+  // Handicap (balanced line near 1.85)
+  const hcpEvents = events
+    .filter(
+      (e) =>
+        e.G === 2 &&
+        (e.T === 7 || e.T === 8) &&
+        typeof e.P === 'number' &&
+        typeof e.C === 'number' &&
+        e.C >= 1.35 &&
+        e.C <= 2.35
+    )
+    .sort((a, b) => Math.abs((a.C ?? 2) - 1.88) - Math.abs((b.C ?? 2) - 1.88));
+  for (const bestHcp of hcpEvents.slice(0, 2)) {
+    if (typeof bestHcp.P !== 'number' || typeof bestHcp.C !== 'number') continue;
+    const team = bestHcp.T === 7 ? home : away;
+    const sign = bestHcp.P > 0 ? `+${bestHcp.P}` : `${bestHcp.P}`;
+    pushOpt({
+      optionKey: `HCP_${bestHcp.T}_${bestHcp.P}`,
+      marketCategory: 'Handicap',
+      selection: `${team} (${sign})`,
+      odds: bestHcp.C,
+      impliedProbPct: (1 / bestHcp.C) * 93,
+    });
+  }
+
+  return options;
+}
+
+interface MultiSportCandidate {
+  sportId: VipEliteSportId;
+  sportLabel: VipEliteSportLabel;
+  matchId: number;
+  fixtureKey: string;
+  league: string;
+  homeTeam: string;
+  awayTeam: string;
+  homeLogo: string | null;
+  awayLogo: string | null;
+  kickoffUnix: number;
+  options: VerifiedOneXBetOption[];
+  availableMarkets: string[];
+}
+
+function collectMultiSportCandidates(
+  fixtures: RawSportFixture[],
+  sportId: VipEliteSportId,
+  sportLabel: VipEliteSportLabel,
+  nowSec: number,
+  dateKey: string
+): MultiSportCandidate[] {
+  const buildList = (allowNextDay: boolean): MultiSportCandidate[] => {
+    const seenIds = new Set<number>();
+    const seenKeys = new Set<string>();
+    const out: MultiSportCandidate[] = [];
+    for (const fixture of fixtures) {
+      if (!isValidRealMultiSportFixture(fixture, nowSec, dateKey, allowNextDay)) continue;
+      if (seenIds.has(fixture.I)) continue;
+      const homeTeam = (fixture.O1 || '').trim();
+      const awayTeam = (fixture.O2 || '').trim();
+      if (!homeTeam || !awayTeam) continue;
+      const fixtureKey = normalizeVipEliteFixtureKey(homeTeam, awayTeam);
+      if (seenKeys.has(fixtureKey)) continue;
+
+      const options = extractMultiSportOptionsFromRaw(fixture, sportId);
+      if (options.length === 0) continue;
+
+      seenIds.add(fixture.I);
+      seenKeys.add(fixtureKey);
+      out.push({
+        sportId,
+        sportLabel,
+        matchId: fixture.I,
+        fixtureKey,
+        league: (fixture.L || sportLabel).trim(),
+        homeTeam,
+        awayTeam,
+        homeLogo: toLogoUrl(fixture.O1IMG),
+        awayLogo: toLogoUrl(fixture.O2IMG),
+        kickoffUnix: Number(fixture.S),
+        options,
+        availableMarkets: Array.from(new Set(options.map((o) => o.marketCategory))),
+      });
+    }
+    return out;
+  };
+
+  const todayOnly = buildList(false);
+  if (todayOnly.length >= 2) return todayOnly;
+  return buildList(true);
+}
+
+function buildMultiSportPick(
+  c: MultiSportCandidate,
+  opt: VerifiedOneXBetOption
+): VipEliteMultiSportPick {
+  const probability = Math.max(45, Math.min(86, opt.impliedProbPct));
+  const riskLevel: 'faible' | 'modéré' | 'élevé' =
+    opt.odds <= 1.55 ? 'faible' : opt.odds <= 2.15 ? 'modéré' : 'élevé';
+  return {
+    sportId: c.sportId,
+    sportLabel: c.sportLabel,
+    matchId: c.matchId,
+    fixtureKey: c.fixtureKey,
+    league: c.league,
+    homeTeam: c.homeTeam,
+    awayTeam: c.awayTeam,
+    homeLogo: c.homeLogo,
+    awayLogo: c.awayLogo,
+    kickoffUnix: c.kickoffUnix,
+    marketCategory: opt.marketCategory,
+    selection: opt.selection,
+    optionKey: opt.optionKey,
+    odds: opt.odds,
+    probability,
+    impliedProbability: opt.impliedProbPct,
+    riskLevel,
+    analysis: `Option ${opt.marketCategory} vérifiée sur 1xBet (${c.sportLabel}) à ${opt.odds.toFixed(2)} · Probabilité implicite estimée à ${probability}%.`,
+    availableMarkets: c.availableMarkets,
+    availableOptionsCount: c.options.length,
+  };
+}
+
+function selectTopTwoForSport(candidates: MultiSportCandidate[]): VipEliteMultiSportPick[] {
+  const ranked = candidates
+    .map((c) => {
+      const sortedOpts = [...c.options].sort((a, b) => {
+        const scoreOpt = (o: VerifiedOneXBetOption) => {
+          let s = o.impliedProbPct;
+          if (o.odds >= 1.28 && o.odds <= 2.15) s += 22;
+          else if (o.odds > 2.15 && o.odds <= 2.45) s += 8;
+          if (/double chance/i.test(o.marketCategory)) s += 8;
+          else if (/total/i.test(o.marketCategory)) s += 5;
+          else if (/vainqueur|1x2/i.test(o.marketCategory)) s += 4;
+          return s;
+        };
+        return scoreOpt(b) - scoreOpt(a);
+      });
+      const bestOpt = sortedOpts[0];
+      const matchScore =
+        bestOpt.impliedProbPct +
+        Math.min(10, c.options.length * 1.5) +
+        (bestOpt.odds >= 1.3 && bestOpt.odds <= 2.1 ? 15 : 0);
+      return { c, bestOpt, matchScore };
+    })
+    .sort((a, b) => b.matchScore - a.matchScore || a.c.kickoffUnix - b.c.kickoffUnix);
+
+  const out: VipEliteMultiSportPick[] = [];
+  const usedIds = new Set<number>();
+  const usedKeys = new Set<string>();
+  for (const item of ranked) {
+    if (out.length >= 2) break;
+    if (usedIds.has(item.c.matchId) || usedKeys.has(item.c.fixtureKey)) continue;
+    usedIds.add(item.c.matchId);
+    usedKeys.add(item.c.fixtureKey);
+    out.push(buildMultiSportPick(item.c, item.bestOpt));
+  }
+  return out;
+}
+
+function selectSafeCrossSportPick(
+  allCandidates: MultiSportCandidate[],
+  preferredExcludedIds: Set<number>
+): VipEliteSafePick | null {
+  interface ScoredSafe {
+    c: MultiSportCandidate;
+    opt: VerifiedOneXBetOption;
+    score: number;
+  }
+  const scored: ScoredSafe[] = [];
+
+  for (const c of allCandidates) {
+    for (const opt of c.options) {
+      // Strictly enforce minimum odd >= 1.80
+      if (opt.odds < VIP_ELITE_SAFE_MIN_ODDS || opt.odds > 2.6) continue;
+      let score = opt.impliedProbPct;
+      // Sweet spot right around 1.80 – 2.10 ("cote minimum 1.8, 2")
+      if (opt.odds >= 1.8 && opt.odds <= 2.1) score += 28;
+      else if (opt.odds > 2.1 && opt.odds <= 2.25) score += 16;
+      else score -= 8;
+      if (/double chance/i.test(opt.marketCategory)) score += 10;
+      else if (/total/i.test(opt.marketCategory)) score += 8;
+      else if (/handicap/i.test(opt.marketCategory)) score += 6;
+      else if (/vainqueur|1x2/i.test(opt.marketCategory)) score += 4;
+      score += Math.min(8, c.options.length);
+      if (!preferredExcludedIds.has(c.matchId)) score += 6;
+      scored.push({ c, opt, score });
+    }
+  }
+
+  if (scored.length === 0) return null;
+  scored.sort((a, b) => b.score - a.score || a.opt.odds - b.opt.odds);
+  const top = scored[0];
+  const base = buildMultiSportPick(top.c, top.opt);
+  return {
+    ...base,
+    riskLevel: top.opt.odds <= 2.0 ? 'faible' : 'modéré',
+    minOddsTarget: VIP_ELITE_SAFE_MIN_ODDS,
+    analysis: `Pronostic Safe vérifié 1xBet (${top.c.sportLabel}) · ${top.opt.marketCategory} à cote ${top.opt.odds.toFixed(2)} (≥ 1.80) · Probabilité estimée ${base.probability}%.`,
+  };
+}
+
+export function generateVipEliteMultiSportSections(options: {
+  dateKey: string;
+  footballFixtures?: RawSportFixture[];
+  basketballFixtures?: RawSportFixture[];
+  tennisFixtures?: RawSportFixture[];
+  hockeyFixtures?: RawSportFixture[];
+}): {
+  basketballPicks: VipEliteMultiSportPick[];
+  tennisPicks: VipEliteMultiSportPick[];
+  hockeyPicks: VipEliteMultiSportPick[];
+  safePick: VipEliteSafePick | null;
+} {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const footballCandidates = collectMultiSportCandidates(
+    options.footballFixtures ?? [],
+    1,
+    'Football',
+    nowSec,
+    options.dateKey
+  );
+  const basketCandidates = collectMultiSportCandidates(
+    options.basketballFixtures ?? [],
+    3,
+    'Basketball',
+    nowSec,
+    options.dateKey
+  );
+  const tennisCandidates = collectMultiSportCandidates(
+    options.tennisFixtures ?? [],
+    4,
+    'Tennis',
+    nowSec,
+    options.dateKey
+  );
+  const hockeyCandidates = collectMultiSportCandidates(
+    options.hockeyFixtures ?? [],
+    2,
+    'Hockey sur glace',
+    nowSec,
+    options.dateKey
+  );
+
+  const basketballPicks = selectTopTwoForSport(basketCandidates);
+  const tennisPicks = selectTopTwoForSport(tennisCandidates);
+  const hockeyPicks = selectTopTwoForSport(hockeyCandidates);
+
+  const usedIds = new Set<number>([
+    ...basketballPicks.map((p) => p.matchId),
+    ...tennisPicks.map((p) => p.matchId),
+    ...hockeyPicks.map((p) => p.matchId),
+  ]);
+
+  const safePick = selectSafeCrossSportPick(
+    [...footballCandidates, ...basketCandidates, ...tennisCandidates, ...hockeyCandidates],
+    usedIds
+  );
+
+  return {
+    basketballPicks,
+    tennisPicks,
+    hockeyPicks,
+    safePick,
+  };
+}
+
 export async function generateVipEliteDailyPack(options: {
   dateKey: string;
   upcomingFixtures: RawSportFixture[];
+  basketballFixtures?: RawSportFixture[];
+  tennisFixtures?: RawSportFixture[];
+  hockeyFixtures?: RawSportFixture[];
 }): Promise<VipEliteDailyPackRecord> {
   const { dateKey, upcomingFixtures } = options;
   const nowSec = Math.floor(Date.now() / 1000);
@@ -1499,6 +1941,14 @@ export async function generateVipEliteDailyPack(options: {
   const yellowCardsSpecialPicks = selectSpecialStatBucket('yellowCards', 2);
   const cornersSpecialPicks = selectSpecialStatBucket('corners', 2);
 
+  const multiSport = generateVipEliteMultiSportSections({
+    dateKey,
+    footballFixtures: upcomingFixtures,
+    basketballFixtures: options.basketballFixtures,
+    tennisFixtures: options.tennisFixtures,
+    hockeyFixtures: options.hockeyFixtures,
+  });
+
   return {
     packVersion: VIP_ELITE_PACK_VERSION,
     dateKey,
@@ -1514,6 +1964,10 @@ export async function generateVipEliteDailyPack(options: {
     yellowCardsSpecialPicks,
     foulsSpecialPicks,
     cornersSpecialPicks,
+    basketballPicks: multiSport.basketballPicks,
+    tennisPicks: multiSport.tennisPicks,
+    hockeyPicks: multiSport.hockeyPicks,
+    safePick: multiSport.safePick,
   };
 }
 
@@ -1551,6 +2005,10 @@ export function buildVipElitePayload(options: {
       yellowCardsSpecialPicks: [],
       foulsSpecialPicks: [],
       cornersSpecialPicks: [],
+      basketballPicks: [],
+      tennisPicks: [],
+      hockeyPicks: [],
+      safePick: null,
     };
   }
 
@@ -1643,6 +2101,61 @@ export function buildVipElitePayload(options: {
       };
     });
 
+  const sanitizeMultiSportList = (list?: VipEliteMultiSportPick[]) =>
+    (list ?? []).map((p) => {
+      if (unlocked) return p;
+      return {
+        sportId: p.sportId,
+        sportLabel: p.sportLabel,
+        matchId: p.matchId,
+        fixtureKey: p.fixtureKey,
+        league: p.league,
+        homeTeam: p.homeTeam,
+        awayTeam: p.awayTeam,
+        homeLogo: p.homeLogo,
+        awayLogo: p.awayLogo,
+        kickoffUnix: p.kickoffUnix,
+        marketCategory: null,
+        selection: null,
+        optionKey: null,
+        odds: null,
+        probability: null,
+        impliedProbability: null,
+        riskLevel: null,
+        analysis: null,
+        availableMarkets: [],
+        availableOptionsCount: p.availableOptionsCount,
+      };
+    });
+
+  const sanitizedSafePick = pack.safePick
+    ? unlocked
+      ? pack.safePick
+      : {
+          sportId: pack.safePick.sportId,
+          sportLabel: pack.safePick.sportLabel,
+          matchId: pack.safePick.matchId,
+          fixtureKey: pack.safePick.fixtureKey,
+          league: pack.safePick.league,
+          homeTeam: pack.safePick.homeTeam,
+          awayTeam: pack.safePick.awayTeam,
+          homeLogo: pack.safePick.homeLogo,
+          awayLogo: pack.safePick.awayLogo,
+          kickoffUnix: pack.safePick.kickoffUnix,
+          marketCategory: null,
+          selection: null,
+          optionKey: null,
+          odds: null,
+          probability: null,
+          impliedProbability: null,
+          riskLevel: null,
+          analysis: null,
+          availableMarkets: [],
+          availableOptionsCount: pack.safePick.availableOptionsCount,
+          minOddsTarget: pack.safePick.minOddsTarget,
+        }
+    : null;
+
   return {
     dateKey: pack.dateKey,
     publishedAt: pack.publishedAt,
@@ -1665,5 +2178,9 @@ export function buildVipElitePayload(options: {
     yellowCardsSpecialPicks: sanitizeSpecialStatList(pack.yellowCardsSpecialPicks),
     foulsSpecialPicks: sanitizeSpecialStatList(pack.foulsSpecialPicks),
     cornersSpecialPicks: sanitizeSpecialStatList(pack.cornersSpecialPicks),
+    basketballPicks: sanitizeMultiSportList(pack.basketballPicks),
+    tennisPicks: sanitizeMultiSportList(pack.tennisPicks),
+    hockeyPicks: sanitizeMultiSportList(pack.hockeyPicks),
+    safePick: sanitizedSafePick,
   };
 }

@@ -6,12 +6,14 @@ import {
   CheckCircle2,
   Flag,
   Flame,
+  Gift,
   History,
   Lock,
   MinusCircle,
   RefreshCw,
   Send,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Square,
   Star,
@@ -26,8 +28,12 @@ import {
   updateWebPushPrefs,
   type PushClientStatus,
 } from '../lib/webPushClient';
+import { FreeDailyPicksSection } from './FreeDailyPicksSection';
 import type {
+  FreeDailyPickItem,
+  FreeDailyPicksApiResponse,
   VipEliteDailyApiResponse,
+  VipEliteMultiSportPickItem,
   VipElitePickItem,
   VipEliteSpecialStatItem,
   VipHistoryApiResponse,
@@ -50,6 +56,10 @@ interface VipDailyPackSectionProps {
   onReloadElite?: () => void;
   onReloadHistory?: (forceFresh?: boolean) => void;
   onUnlockVipScroll?: () => void;
+  freeData?: FreeDailyPicksApiResponse | null;
+  freeLoading?: boolean;
+  onReloadFree?: (forceFresh?: boolean) => void;
+  onOpenFreePick?: (pick: FreeDailyPickItem, autoAnalyze: boolean) => void;
 }
 
 const TARGET_COUNTRIES_FALLBACK = [
@@ -207,9 +217,15 @@ export function VipDailyPackSection({
   onReloadElite,
   onReloadHistory,
   onUnlockVipScroll,
+  freeData = null,
+  freeLoading = false,
+  onReloadFree,
+  onOpenFreePick,
 }: VipDailyPackSectionProps) {
   const [viewMode, setViewMode] = useState<'daily' | 'history'>(initialViewMode);
   const [filter, setFilter] = useState<'all' | 'priority' | 'fallback'>('all');
+  const [highConfidenceOnly, setHighConfidenceOnly] = useState(false);
+  const [showFreeOnly, setShowFreeOnly] = useState(false);
   const [historyFilter, setHistoryFilter] = useState<'all' | 'won' | 'lost' | 'cancelled'>('all');
   const [pushStatus, setPushStatus] = useState<PushClientStatus>({
     supported: false,
@@ -232,6 +248,8 @@ export function VipDailyPackSection({
 
   useEffect(() => {
     setFilter('all');
+    setHighConfidenceOnly(false);
+    setShowFreeOnly(false);
   }, [eliteData?.dateKey]);
 
   const headersSignature = `${apiHeaders['x-admin-token'] || ''}|${apiHeaders['x-vip-token'] || ''}|${apiHeaders['x-phone-token'] || ''}|${isAdmin ? '1' : '0'}`;
@@ -350,6 +368,10 @@ export function VipDailyPackSection({
   const yellowCardsSpecialPicks = eliteData?.yellowCardsSpecialPicks ?? [];
   const foulsSpecialPicks = eliteData?.foulsSpecialPicks ?? [];
   const cornersSpecialPicks = eliteData?.cornersSpecialPicks ?? [];
+  const basketballPicks = eliteData?.basketballPicks ?? [];
+  const tennisPicks = eliteData?.tennisPicks ?? [];
+  const hockeyPicks = eliteData?.hockeyPicks ?? [];
+  const safePick = eliteData?.safePick ?? null;
   const specialStatTotal =
     yellowCardsSpecialPicks.length + foulsSpecialPicks.length + cornersSpecialPicks.length;
   const countries =
@@ -372,11 +394,141 @@ export function VipDailyPackSection({
     return historyItems.filter((item) => item.status === historyFilter);
   }, [historyItems, historyFilter]);
 
+  const isAbove80 = (prob: number | null | undefined): boolean =>
+    typeof prob === 'number' && prob > 80;
+
+  const totalDailySignals =
+    picks.length +
+    firstHalfZeroZeroPicks.length +
+    highExactScorePicks.length +
+    specialStatTotal +
+    basketballPicks.length +
+    tennisPicks.length +
+    hockeyPicks.length +
+    (safePick ? 1 : 0);
+
+  const highConfidenceCount = useMemo(() => {
+    return (
+      picks.filter((item) => isAbove80(item.probability)).length +
+      firstHalfZeroZeroPicks.filter((item) => isAbove80(item.probability)).length +
+      highExactScorePicks.filter((item) =>
+        item.scores.some((sc) => isAbove80(sc.probability))
+      ).length +
+      yellowCardsSpecialPicks.filter((item) => isAbove80(item.probability)).length +
+      foulsSpecialPicks.filter((item) => isAbove80(item.probability)).length +
+      cornersSpecialPicks.filter((item) => isAbove80(item.probability)).length +
+      basketballPicks.filter((item) => isAbove80(item.probability)).length +
+      tennisPicks.filter((item) => isAbove80(item.probability)).length +
+      hockeyPicks.filter((item) => isAbove80(item.probability)).length +
+      (safePick && isAbove80(safePick.probability) ? 1 : 0)
+    );
+  }, [
+    picks,
+    firstHalfZeroZeroPicks,
+    highExactScorePicks,
+    yellowCardsSpecialPicks,
+    foulsSpecialPicks,
+    cornersSpecialPicks,
+    basketballPicks,
+    tennisPicks,
+    hockeyPicks,
+    safePick,
+  ]);
+
+  const visibleFirstHalfZeroZero = useMemo(
+    () =>
+      highConfidenceOnly
+        ? firstHalfZeroZeroPicks.filter((item) => isAbove80(item.probability))
+        : firstHalfZeroZeroPicks,
+    [firstHalfZeroZeroPicks, highConfidenceOnly]
+  );
+
+  const visibleHighExactScore = useMemo(
+    () =>
+      highConfidenceOnly
+        ? highExactScorePicks.filter((item) =>
+            item.scores.some((sc) => isAbove80(sc.probability))
+          )
+        : highExactScorePicks,
+    [highExactScorePicks, highConfidenceOnly]
+  );
+
+  const visibleYellowCards = useMemo(
+    () =>
+      highConfidenceOnly
+        ? yellowCardsSpecialPicks.filter((item) => isAbove80(item.probability))
+        : yellowCardsSpecialPicks,
+    [yellowCardsSpecialPicks, highConfidenceOnly]
+  );
+
+  const visibleFouls = useMemo(
+    () =>
+      highConfidenceOnly
+        ? foulsSpecialPicks.filter((item) => isAbove80(item.probability))
+        : foulsSpecialPicks,
+    [foulsSpecialPicks, highConfidenceOnly]
+  );
+
+  const visibleCorners = useMemo(
+    () =>
+      highConfidenceOnly
+        ? cornersSpecialPicks.filter((item) => isAbove80(item.probability))
+        : cornersSpecialPicks,
+    [cornersSpecialPicks, highConfidenceOnly]
+  );
+
+  const visibleSpecialStatTotal =
+    visibleYellowCards.length + visibleFouls.length + visibleCorners.length;
+
   const filteredPicks = useMemo(() => {
-    if (filter === 'priority') return picks.filter((p) => p.isPriorityLeague);
-    if (filter === 'fallback') return picks.filter((p) => !p.isPriorityLeague);
-    return picks;
-  }, [picks, filter]);
+    const base =
+      filter === 'priority'
+        ? picks.filter((p) => p.isPriorityLeague)
+        : filter === 'fallback'
+          ? picks.filter((p) => !p.isPriorityLeague)
+          : picks;
+    return highConfidenceOnly
+      ? base.filter((p) => isAbove80(p.probability))
+      : base;
+  }, [picks, filter, highConfidenceOnly]);
+
+  const visibleBasketballPicks = useMemo(
+    () =>
+      highConfidenceOnly
+        ? basketballPicks.filter((item) => isAbove80(item.probability))
+        : basketballPicks,
+    [basketballPicks, highConfidenceOnly]
+  );
+
+  const visibleTennisPicks = useMemo(
+    () =>
+      highConfidenceOnly
+        ? tennisPicks.filter((item) => isAbove80(item.probability))
+        : tennisPicks,
+    [tennisPicks, highConfidenceOnly]
+  );
+
+  const visibleHockeyPicks = useMemo(
+    () =>
+      highConfidenceOnly
+        ? hockeyPicks.filter((item) => isAbove80(item.probability))
+        : hockeyPicks,
+    [hockeyPicks, highConfidenceOnly]
+  );
+
+  const visibleSafePick =
+    safePick && (!highConfidenceOnly || isAbove80(safePick.probability)) ? safePick : null;
+
+  const visibleMultiSportTotal =
+    visibleBasketballPicks.length + visibleTennisPicks.length + visibleHockeyPicks.length;
+
+  const visibleTotalSignals =
+    filteredPicks.length +
+    visibleFirstHalfZeroZero.length +
+    visibleHighExactScore.length +
+    visibleSpecialStatTotal +
+    visibleMultiSportTotal +
+    (visibleSafePick ? 1 : 0);
 
   const priorityCount = picks.filter((p) => p.isPriorityLeague).length;
   const fallbackCount = picks.length - priorityCount;
@@ -403,19 +555,26 @@ export function VipDailyPackSection({
         </div>
 
         <div className="flex items-center gap-2">
-          {isAdmin && onAdminRefreshElite && (
-            <button
-              type="button"
-              onClick={onAdminRefreshElite}
-              disabled={busy}
-              className="min-h-[38px] px-3.5 py-2 text-xs font-semibold rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-60"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`}
-                aria-hidden="true"
-              />
-              <span>{busy ? 'Analyse…' : 'Régénérer'}</span>
-            </button>
+          {eliteData?.status === 'ready' ? (
+            <span className="min-h-[34px] px-3 py-1.5 text-[11px] font-semibold rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+              <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Analyse figée</span>
+            </span>
+          ) : (
+            isAdmin && onAdminRefreshElite && (
+              <button
+                type="button"
+                onClick={onAdminRefreshElite}
+                disabled={busy}
+                className="min-h-[38px] px-3.5 py-2 text-xs font-semibold rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-60"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>{busy ? 'Analyse…' : 'Analyser'}</span>
+              </button>
+            )
           )}
         </div>
       </div>
@@ -853,8 +1012,380 @@ export function VipDailyPackSection({
         </div>
       )}
 
+      {/* Quick Filters: Tous / Confiance > 80% / Gratuit */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+          {unlocked && totalDailySignals > 0 && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowFreeOnly(false);
+                  setHighConfidenceOnly(false);
+                }}
+                aria-pressed={!showFreeOnly && !highConfidenceOnly}
+                className={`min-h-[36px] px-3 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap shrink-0 transition-colors ${
+                  !showFreeOnly && !highConfidenceOnly
+                    ? 'bg-blue-600 dark:bg-blue-500 text-white'
+                    : 'bg-[#EFF5FF] dark:bg-[#071124] border border-blue-200 dark:border-blue-500/20 text-slate-700 dark:text-slate-300 hover:border-blue-500/50'
+                }`}
+              >
+                Tous ({totalDailySignals})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowFreeOnly(false);
+                  setHighConfidenceOnly((prev) => (showFreeOnly ? true : !prev));
+                }}
+                aria-pressed={!showFreeOnly && highConfidenceOnly}
+                className={`min-h-[36px] px-3 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors ${
+                  !showFreeOnly && highConfidenceOnly
+                    ? 'bg-emerald-600 dark:bg-emerald-500 text-white'
+                    : 'bg-[#EFF5FF] dark:bg-[#071124] border border-emerald-300/70 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:border-emerald-500/60'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Confiance &gt; 80% ({highConfidenceCount})</span>
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              const next = !showFreeOnly;
+              setShowFreeOnly(next);
+              if (next) {
+                setHighConfidenceOnly(false);
+                if (!freeData && !freeLoading) {
+                  onReloadFree?.(false);
+                }
+              }
+            }}
+            aria-pressed={showFreeOnly}
+            className={`min-h-[36px] px-3 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors ${
+              showFreeOnly
+                ? 'bg-sky-600 dark:bg-sky-500 text-white'
+                : 'bg-[#EFF5FF] dark:bg-[#071124] border border-sky-300/80 dark:border-sky-500/35 text-sky-700 dark:text-sky-300 hover:border-sky-500/60'
+            }`}
+          >
+            <Gift className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              Gratuit ({(freeData?.footballPicks?.length ?? 0) + (freeData?.basketballPick ? 1 : 0) || 3})
+            </span>
+          </button>
+        </div>
+        {!showFreeOnly && highConfidenceOnly && (
+          <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+            Signaux &gt; 80% uniquement
+          </span>
+        )}
+      </div>
+
+      {/* Free Daily Automatic Picks View */}
+      {showFreeOnly ? (
+        <FreeDailyPicksSection
+          data={freeData}
+          loading={freeLoading}
+          onRefresh={() => onReloadFree?.(true)}
+          onOpenPick={(pick, autoAnalyze) => onOpenFreePick?.(pick, autoAnalyze)}
+        />
+      ) : (
+      <>
+      {/* Empty State when > 80% filter matches nothing */}
+      {unlocked && highConfidenceOnly && totalDailySignals > 0 && visibleTotalSignals === 0 && (
+        <div className="rounded-2xl border border-blue-100 dark:border-blue-500/20 bg-[#F4F8FF] dark:bg-[#071124] py-10 px-4 text-center space-y-3">
+          <Sparkles className="w-6 h-6 text-slate-400 mx-auto" aria-hidden="true" />
+          <div className="space-y-1">
+            <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              Aucun signal supérieur à 80% aujourd&apos;hui
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+              Désactivez le filtre pour afficher l&apos;ensemble des pronostics analysés.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setHighConfidenceOnly(false)}
+            className="min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-xl bg-blue-600 dark:bg-blue-500 text-white hover:bg-blue-500 transition-colors"
+          >
+            Afficher tous les pronostics
+          </button>
+        </div>
+      )}
+
+      {/* Section 0: Pronostic Safe (Cote minimum 1.80) — Multi-Sports */}
+      {visibleSafePick && (
+        <div className="space-y-2.5 pt-1">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <ShieldCheck
+                className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"
+                aria-hidden="true"
+              />
+              <h2 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                Pronostic Safe · Cote ≥ 1.80
+              </h2>
+            </div>
+            <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+              {visibleSafePick.sportLabel}
+            </span>
+          </div>
+
+          <article className="rounded-2xl border border-emerald-400/60 dark:border-emerald-500/40 bg-emerald-50/60 dark:bg-[#071917] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-semibold text-emerald-700 dark:text-emerald-400 truncate">
+                {visibleSafePick.sportLabel} · {visibleSafePick.league}
+              </span>
+              <span className="font-mono font-semibold text-slate-700 dark:text-slate-200 tabular-nums shrink-0">
+                {formatKickoff(visibleSafePick.kickoffUnix)}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <TeamBadge name={visibleSafePick.homeTeam} logo={visibleSafePick.homeLogo} />
+                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
+                  {visibleSafePick.homeTeam}
+                </span>
+              </div>
+              <span className="text-[10px] font-mono font-bold text-slate-400 uppercase px-1.5 py-0.5 rounded bg-white/80 dark:bg-slate-800/80">
+                vs
+              </span>
+              <div className="flex items-center justify-end gap-2 min-w-0 text-right">
+                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
+                  {visibleSafePick.awayTeam}
+                </span>
+                <TeamBadge name={visibleSafePick.awayTeam} logo={visibleSafePick.awayLogo} />
+              </div>
+            </div>
+
+            {unlocked && visibleSafePick.selection ? (
+              <div className="space-y-2.5 pt-2.5 border-t border-emerald-200/70 dark:border-emerald-500/20">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+                      {visibleSafePick.marketCategory || 'Marché 1xBet'} · Vérifié 1xBet
+                    </div>
+                    <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                      {visibleSafePick.selection}
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0 rounded-xl bg-white dark:bg-[#0B172E] border border-emerald-300 dark:border-emerald-500/40 px-3 py-1.5">
+                    <div className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+                      Cote 1xBet
+                    </div>
+                    <div className="font-mono text-lg font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400 leading-tight">
+                      {typeof visibleSafePick.odds === 'number'
+                        ? visibleSafePick.odds.toFixed(2)
+                        : '—'}
+                    </div>
+                  </div>
+                </div>
+
+                {(() => {
+                  const prob =
+                    typeof visibleSafePick.probability === 'number'
+                      ? visibleSafePick.probability
+                      : 0;
+                  const risk = riskStyle(visibleSafePick.riskLevel);
+                  return (
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-medium text-slate-600 dark:text-slate-300">
+                          Probabilité :{' '}
+                          <strong className="font-mono tabular-nums text-slate-900 dark:text-white">
+                            {prob}%
+                          </strong>
+                        </span>
+                        <span className={`font-semibold ${risk.cls}`}>{risk.label}</span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-emerald-200/70 dark:bg-slate-800 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400"
+                          style={{ width: `${Math.max(12, Math.min(100, prob))}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onUnlockVipScroll?.()}
+                className="w-full min-h-[42px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-[#0B172E] border border-emerald-400/50 text-xs font-semibold text-emerald-700 dark:text-emerald-400"
+              >
+                <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Débloquer VIP Élite</span>
+              </button>
+            )}
+          </article>
+        </div>
+      )}
+
+      {/* Multi-Sport Sections: Basketball (2) · Tennis (2) · Hockey (2) */}
+      {visibleMultiSportTotal > 0 && (
+        <div className="space-y-4 pt-1">
+          {(
+            [
+              {
+                key: 'basketball',
+                title: 'Basketball',
+                items: visibleBasketballPicks,
+                border: 'border-orange-200 dark:border-orange-500/30',
+                bg: 'bg-[#FFF8F2] dark:bg-[#071124]',
+                accent: 'text-orange-600 dark:text-orange-400',
+                bar: 'from-orange-500 to-amber-400',
+              },
+              {
+                key: 'tennis',
+                title: 'Tennis',
+                items: visibleTennisPicks,
+                border: 'border-lime-300/80 dark:border-lime-500/30',
+                bg: 'bg-[#F8FDF2] dark:bg-[#071124]',
+                accent: 'text-lime-700 dark:text-lime-400',
+                bar: 'from-lime-500 to-emerald-400',
+              },
+              {
+                key: 'hockey',
+                title: 'Hockey sur glace',
+                items: visibleHockeyPicks,
+                border: 'border-cyan-200 dark:border-cyan-500/30',
+                bg: 'bg-[#F2FAFD] dark:bg-[#071124]',
+                accent: 'text-cyan-700 dark:text-cyan-400',
+                bar: 'from-cyan-500 to-sky-400',
+              },
+            ] as Array<{
+              key: string;
+              title: string;
+              items: VipEliteMultiSportPickItem[];
+              border: string;
+              bg: string;
+              accent: string;
+              bar: string;
+            }>
+          )
+            .filter((g) => g.items.length > 0)
+            .map((group) => (
+              <div key={group.key} className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Trophy className={`w-4 h-4 shrink-0 ${group.accent}`} aria-hidden="true" />
+                    <h2 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                      {group.title}
+                    </h2>
+                  </div>
+                  <span className={`font-mono text-xs font-bold shrink-0 ${group.accent}`}>
+                    {group.items.length} {group.items.length > 1 ? 'matchs' : 'match'}
+                  </span>
+                </div>
+
+                <div
+                  className={`grid grid-cols-1 ${
+                    group.items.length > 1 ? 'md:grid-cols-2' : ''
+                  } gap-3`}
+                >
+                  {group.items.map((item, idx) => {
+                    const prob = typeof item.probability === 'number' ? item.probability : 0;
+                    const risk = riskStyle(item.riskLevel);
+                    return (
+                      <article
+                        key={`${group.key}-${item.matchId}`}
+                        className={`rounded-2xl border ${group.border} ${group.bg} p-3.5 space-y-2.5 flex flex-col justify-between`}
+                      >
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="font-mono font-bold text-slate-400 shrink-0">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <span className={`font-semibold truncate ${group.accent}`}>
+                              {item.league}
+                            </span>
+                          </div>
+                          <span className="font-mono font-semibold text-slate-700 dark:text-slate-200 tabular-nums shrink-0">
+                            {formatKickoff(item.kickoffUnix)}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <TeamBadge name={item.homeTeam} logo={item.homeLogo} />
+                            <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                              {item.homeTeam}
+                            </span>
+                          </div>
+                          <span className="text-[10px] font-mono font-bold text-slate-400 uppercase px-1.5 py-0.5 rounded bg-slate-200/60 dark:bg-slate-800/80">
+                            vs
+                          </span>
+                          <div className="flex items-center justify-end gap-2 min-w-0 text-right">
+                            <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                              {item.awayTeam}
+                            </span>
+                            <TeamBadge name={item.awayTeam} logo={item.awayLogo} />
+                          </div>
+                        </div>
+
+                        {unlocked && item.selection ? (
+                          <div className="space-y-2 pt-2 border-t border-blue-100 dark:border-blue-500/15">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className={`text-[10px] font-semibold uppercase tracking-wide ${group.accent}`}>
+                                  {item.marketCategory || 'Marché 1xBet'}
+                                </div>
+                                <div className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                                  {item.selection}
+                                </div>
+                              </div>
+                              <div className="text-right rounded-xl bg-white dark:bg-[#0B172E] border border-blue-200 dark:border-blue-500/30 px-2.5 py-1 shrink-0">
+                                <div className="text-[9px] font-semibold uppercase text-slate-400">
+                                  Cote 1xBet
+                                </div>
+                                <div className="font-mono text-base font-bold tabular-nums text-amber-600 dark:text-amber-400 leading-tight">
+                                  {typeof item.odds === 'number' ? item.odds.toFixed(2) : '—'}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="space-y-1">
+                              <div className="flex items-center justify-between text-[11px]">
+                                <span className="text-slate-600 dark:text-slate-300">
+                                  Probabilité :{' '}
+                                  <strong className="font-mono tabular-nums text-slate-900 dark:text-white">
+                                    {prob}%
+                                  </strong>
+                                </span>
+                                <span className={`font-semibold ${risk.cls}`}>{risk.label}</span>
+                              </div>
+                              <div className="h-1.5 w-full rounded-full bg-blue-100 dark:bg-slate-800 overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full bg-gradient-to-r ${group.bar}`}
+                                  style={{ width: `${Math.max(12, Math.min(100, prob))}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => onUnlockVipScroll?.()}
+                            className="w-full min-h-[40px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-[#0B172E] border border-amber-300/60 dark:border-amber-500/30 text-xs font-semibold text-amber-600 dark:text-amber-400"
+                          >
+                            <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>Débloquer VIP Élite</span>
+                          </button>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+        </div>
+      )}
+
       {/* Section 1: 3 Matchs — Score Exact 1ère Mi-Temps 0 - 0 */}
-      {firstHalfZeroZeroPicks.length > 0 && (
+      {visibleFirstHalfZeroZero.length > 0 && (
         <div className="space-y-3 pt-1">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -867,12 +1398,12 @@ export function VipDailyPackSection({
               </h2>
             </div>
             <span className="font-mono text-xs font-bold text-blue-600 dark:text-sky-400 shrink-0">
-              {firstHalfZeroZeroPicks.length} matchs
+              {visibleFirstHalfZeroZero.length} {visibleFirstHalfZeroZero.length > 1 ? 'matchs' : 'match'}
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {firstHalfZeroZeroPicks.map((item, idx) => {
+            {visibleFirstHalfZeroZero.map((item, idx) => {
               const prob = typeof item.probability === 'number' ? item.probability : 0;
               return (
                 <article
@@ -967,7 +1498,7 @@ export function VipDailyPackSection({
       )}
 
       {/* Section 2: 2 Matchs — Score Exact (2 Scores Élevés / match) */}
-      {highExactScorePicks.length > 0 && (
+      {visibleHighExactScore.length > 0 && (
         <div className="space-y-3 pt-1">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -980,12 +1511,12 @@ export function VipDailyPackSection({
               </h2>
             </div>
             <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400 shrink-0">
-              {highExactScorePicks.length} matchs
+              {visibleHighExactScore.length} {visibleHighExactScore.length > 1 ? 'matchs' : 'match'}
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {highExactScorePicks.map((item, idx) => (
+            {visibleHighExactScore.map((item, idx) => (
               <article
                 key={`high-${item.matchId}`}
                 className="rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-[#FFFBF2] dark:bg-[#071124] p-4 space-y-3 flex flex-col justify-between"
@@ -1070,14 +1601,14 @@ export function VipDailyPackSection({
       )}
 
       {/* Section 3: 2 Cartons Jaunes · 1 Fautes · 2 Corners */}
-      {specialStatTotal > 0 && (
+      {visibleSpecialStatTotal > 0 && (
         <div className="space-y-4 pt-1">
           {(
             [
               {
                 key: 'yellowCards',
                 title: 'Cartons jaunes',
-                items: yellowCardsSpecialPicks,
+                items: visibleYellowCards,
                 border: 'border-amber-200 dark:border-amber-500/30',
                 bg: 'bg-[#FFFDF5] dark:bg-[#071124]',
                 accent: 'text-amber-600 dark:text-amber-400',
@@ -1087,7 +1618,7 @@ export function VipDailyPackSection({
               {
                 key: 'fouls',
                 title: 'Fautes',
-                items: foulsSpecialPicks,
+                items: visibleFouls,
                 border: 'border-sky-200 dark:border-sky-500/30',
                 bg: 'bg-[#F4FAFF] dark:bg-[#071124]',
                 accent: 'text-sky-600 dark:text-sky-400',
@@ -1097,7 +1628,7 @@ export function VipDailyPackSection({
               {
                 key: 'corners',
                 title: 'Corners',
-                items: cornersSpecialPicks,
+                items: visibleCorners,
                 border: 'border-emerald-200 dark:border-emerald-500/30',
                 bg: 'bg-[#F3FCF8] dark:bg-[#071124]',
                 accent: 'text-emerald-600 dark:text-emerald-400',
@@ -1391,6 +1922,8 @@ export function VipDailyPackSection({
         <p className="text-[11px] text-center text-slate-500 dark:text-slate-400 pt-1">
           Sélection unique générée une fois par jour par {eliteData?.aiLabel ?? 'Intelligence Artificielle Gemini'} · Options vérifiées sur 1xBet · Aucun doublon de match.
         </p>
+      )}
+      </>
       )}
       </>
       )}

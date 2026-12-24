@@ -457,7 +457,7 @@ export async function generateFreeDailyPicks(params: {
       const promptLines = [
         `Date du jour : ${params.dateKey}.`,
         `Sélectionne automatiquement pour la rubrique GRATUIT en tête de l'accueil :`,
-        `- EXACTEMENT ${Math.min(1, footballPool.length)} match de Football (le plus sûr/clair du jour)`,
+        `- EXACTEMENT ${Math.min(2, footballPool.length)} matchs de Football (les plus sûrs/clairs du jour)`,
         `- EXACTEMENT ${Math.min(1, basketballPool.length)} match de Basketball (le plus sûr/clair du jour)`,
         `Ne jamais inventer un match ou un matchId absent des listes ci-dessous.`,
         ``,
@@ -489,7 +489,7 @@ export async function generateFreeDailyPicks(params: {
             config: {
               abortSignal: AbortSignal.timeout(Math.min(9500, remainingMs - 150)),
               systemInstruction:
-                'Tu es un analyste sportif senior. Sélectionne exactement 1 match Football et 1 match Basketball réels pour le bloc Gratuit du jour. Réponds uniquement en JSON valide en français.',
+                'Tu es un analyste sportif senior. Sélectionne exactement 2 matchs Football et 1 match Basketball réels (3 matchs gratuits par jour) pour le bloc Gratuit du jour. Réponds uniquement en JSON valide en français.',
               responseMimeType: 'application/json',
               thinkingConfig: { thinkingLevel: cfg.thinking },
               responseSchema: {
@@ -550,10 +550,10 @@ export async function generateFreeDailyPicks(params: {
     if (!candidate || usedFootIds.has(candidate.matchId)) continue;
     usedFootIds.add(candidate.matchId);
     footballPicks.push(toFreePickRecord(candidate, item));
-    if (footballPicks.length >= 1) break;
+    if (footballPicks.length >= 2) break;
   }
   for (const candidate of footballPool) {
-    if (footballPicks.length >= 1) break;
+    if (footballPicks.length >= 2) break;
     if (usedFootIds.has(candidate.matchId)) continue;
     usedFootIds.add(candidate.matchId);
     footballPicks.push(toFreePickRecord(candidate));

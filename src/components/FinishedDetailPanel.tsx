@@ -198,25 +198,58 @@ export function FinishedDetailPanel({
                 )}
               </div>
 
-              {/* Score prédit */}
-              <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#F4F8FF] dark:bg-[#071124] border border-blue-100 dark:border-blue-500/20">
-                <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                  <Cpu className="w-4 h-4 text-blue-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
-                  <span>Score prédit</span>
-                  <span className="font-mono text-base font-extrabold tabular-nums text-slate-950 dark:text-white">
-                    {verification.predictedScore}
+              {/* Scores prédits (1er & 2e) */}
+              <div className="px-4 py-3 rounded-2xl bg-[#F4F8FF] dark:bg-[#071124] border border-blue-100 dark:border-blue-500/20 space-y-2">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                    <Cpu className="w-4 h-4 text-blue-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+                    <span>{verification.predictedScore2 ? 'Score prédit #1' : 'Score prédit'}</span>
+                    <span className="font-mono text-base font-extrabold tabular-nums text-slate-950 dark:text-white">
+                      {verification.predictedScore}
+                    </span>
+                    {verification.predictedScore2 &&
+                      (verification.exactScoreHit1 ? (
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" aria-label="Validé" />
+                      ) : (
+                        <XCircle className="w-3.5 h-3.5 text-rose-400/90 shrink-0" aria-label="Manqué" />
+                      ))}
+                  </div>
+                  <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 text-right">
+                    {verification.snapshot.scoreAtAnalysis && verification.snapshot.mode === 'live'
+                      ? `Pris à ${verification.snapshot.scoreAtAnalysis}`
+                      : verification.predictabilityLabel}
                   </span>
                 </div>
-                <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                  {verification.snapshot.scoreAtAnalysis && verification.snapshot.mode === 'live'
-                    ? `Pris à ${verification.snapshot.scoreAtAnalysis}`
-                    : verification.predictabilityLabel}
-                </span>
+
+                {verification.predictedScore2 && (
+                  <div className="flex items-center justify-between gap-3 pt-2 border-t border-blue-100 dark:border-blue-500/15">
+                    <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 pl-6">
+                      <span>2e score prédit</span>
+                      <span className="font-mono text-base font-extrabold tabular-nums text-slate-950 dark:text-white">
+                        {verification.predictedScore2}
+                      </span>
+                      {verification.exactScoreHit2 ? (
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" aria-label="Validé" />
+                      ) : (
+                        <XCircle className="w-3.5 h-3.5 text-rose-400/90 shrink-0" aria-label="Manqué" />
+                      )}
+                    </div>
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-wide ${
+                        verification.exactScoreHit2
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      {verification.exactScoreHit2 ? 'Validé' : 'Manqué'}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Bannière Score Exact */}
               <div
-                className={`flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border ${
+                className={`flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl border ${
                   verification.exactScoreHit
                     ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-400/60 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300'
                     : 'bg-rose-50 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/30 text-rose-800 dark:text-rose-300'
@@ -229,13 +262,21 @@ export function FinishedDetailPanel({
                     <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   )}
                   <span>
-                    {verification.exactScoreHit ? 'Score Exact validé' : 'Score Exact manqué'}
+                    {verification.exactScoreHit1
+                      ? verification.predictedScore2
+                        ? 'Score Exact #1 validé'
+                        : 'Score Exact validé'
+                      : verification.exactScoreHit2
+                        ? 'Score Exact #2 validé'
+                        : 'Score Exact manqué'}
                   </span>
                 </div>
-                <span className="font-mono text-sm font-extrabold tabular-nums">
+                <span className="font-mono text-xs sm:text-sm font-extrabold tabular-nums">
                   {verification.exactScoreHit
                     ? verification.actualScore
-                    : `${verification.predictedScore} ≠ ${verification.actualScore}`}
+                    : `${verification.predictedScore}${
+                        verification.predictedScore2 ? ` / ${verification.predictedScore2}` : ''
+                      } ≠ ${verification.actualScore}`}
                 </span>
               </div>
 

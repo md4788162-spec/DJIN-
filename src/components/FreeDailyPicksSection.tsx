@@ -49,7 +49,7 @@ export function FreeDailyPicksSection({
               Gratuit
             </h2>
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              1 Football · 1 Basket · Sélection automatique du jour
+              2 Football · 1 Basket · 3 matchs gratuits/jour
             </span>
           </div>
         </div>
@@ -70,8 +70,8 @@ export function FreeDailyPicksSection({
       </div>
 
       {loading && picks.length === 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {Array.from({ length: 2 }).map((_, idx) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {Array.from({ length: 3 }).map((_, idx) => (
             <div
               key={idx}
               className="rounded-xl border border-blue-100 dark:border-blue-500/20 bg-[#F8FBFF] dark:bg-[#071124] p-3.5 space-y-3 animate-pulse"
@@ -90,7 +90,7 @@ export function FreeDailyPicksSection({
           Sélection gratuite en cours de préparation pour aujourd’hui.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {picks.map((pick) => (
             <button
               key={`${pick.sportId}:${pick.matchId}`}

@@ -74,6 +74,7 @@ export function SignalsView({
 }: SignalsViewProps) {
   const [tierFilter, setTierFilter] = useState<'ALL' | 'vip' | 'free'>('ALL');
   const [marketFilter, setMarketFilter] = useState<'ALL' | SignalMarketCategory>('ALL');
+  const [highConfidenceOnly, setHighConfidenceOnly] = useState(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   useEffect(() => {
@@ -85,15 +86,20 @@ export function SignalsView({
     return signals
       .filter((s) => (tierFilter === 'ALL' ? true : s.tier === tierFilter))
       .filter((s) => (marketFilter === 'ALL' ? true : s.marketCategory === marketFilter))
+      .filter((s) => (highConfidenceOnly ? s.confidence > 80 : true))
       .sort((a, b) => {
         if (a.tier !== b.tier) return a.tier === 'vip' ? -1 : 1;
         return b.confidence - a.confidence;
       });
-  }, [signals, tierFilter, marketFilter]);
+  }, [signals, tierFilter, marketFilter, highConfidenceOnly]);
 
   const freeCountdown = formatCountdown(freeCycleNextAtMs, nowMs);
   const vipCountdown = formatCountdown(vipCycleNextAtMs, nowMs);
   const vipCount = useMemo(() => signals.filter((s) => s.tier === 'vip').length, [signals]);
+  const highConfidenceCount = useMemo(
+    () => signals.filter((s) => s.confidence > 80).length,
+    [signals]
+  );
 
   return (
     <div className="space-y-5">
@@ -237,6 +243,20 @@ export function SignalsView({
             Découverte ({Math.max(0, signals.length - vipCount)})
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setHighConfidenceOnly((prev) => !prev)}
+          aria-pressed={highConfidenceOnly}
+          className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border whitespace-nowrap shrink-0 transition-colors ${
+            highConfidenceOnly
+              ? 'bg-emerald-600 dark:bg-emerald-500 text-white border-emerald-600 dark:border-emerald-500'
+              : 'bg-white dark:bg-[#0B172E] border-emerald-300/70 dark:border-emerald-500/35 text-emerald-700 dark:text-emerald-300 hover:border-emerald-500/60'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Confiance &gt; 80% ({highConfidenceCount})</span>
+        </button>
       </div>
 
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -298,13 +318,26 @@ export function SignalsView({
       )}
 
       {!error && !isLoading && filtered.length === 0 && (
-        <div className="bg-white dark:bg-[#0B172E] border border-blue-100 dark:border-blue-500/15 rounded-2xl p-10 text-center">
+        <div className="bg-white dark:bg-[#0B172E] border border-blue-100 dark:border-blue-500/15 rounded-2xl p-10 text-center space-y-2">
           <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Aucune sélection VIP GOLD détectée pour ce marché actuellement.
+            {highConfidenceOnly
+              ? 'Aucun signal avec une confiance supérieure à 80% pour ce filtre.'
+              : 'Aucune sélection VIP GOLD détectée pour ce marché actuellement.'}
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Sélectionnez « Tous les marchés » ou changez de discipline sportive.
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {highConfidenceOnly
+              ? 'Désactivez le filtre « Confiance > 80% » pour afficher tous les signaux.'
+              : 'Sélectionnez « Tous les marchés » ou changez de discipline sportive.'}
           </p>
+          {highConfidenceOnly && (
+            <button
+              type="button"
+              onClick={() => setHighConfidenceOnly(false)}
+              className="mt-2 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 dark:bg-blue-500 text-white"
+            >
+              Afficher tous les signaux
+            </button>
+          )}
         </div>
       )}
 

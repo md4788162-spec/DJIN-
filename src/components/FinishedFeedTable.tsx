@@ -8,8 +8,10 @@ import {
   RefreshCw,
   Star,
   Trophy,
+  WifiOff,
   XCircle,
 } from 'lucide-react';
+import { isOfflineErrorText, OFFLINE_ERROR_MESSAGE } from '../lib/networkError';
 import {
   formatKickoffTime,
   parseScoreBase,
@@ -138,16 +140,28 @@ export function FinishedFeedTable({
   };
 
   if (error) {
+    const offline = isOfflineErrorText(error);
     return (
       <div className="bg-white dark:bg-[#0B172E] border border-red-200 dark:border-red-900/60 rounded-2xl p-8 text-center">
-        <p className="text-sm font-semibold text-red-700 dark:text-red-400">
-          Erreur lors du chargement des matchs terminés
-        </p>
-        <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-lg mx-auto">{error}</p>
+        {offline ? (
+          <div className="inline-flex flex-col items-center gap-2">
+            <WifiOff className="w-6 h-6 text-slate-400" aria-hidden="true" />
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {OFFLINE_ERROR_MESSAGE}
+            </p>
+          </div>
+        ) : (
+          <>
+            <p className="text-sm font-semibold text-red-700 dark:text-red-400">
+              Erreur lors du chargement des matchs terminés
+            </p>
+            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-lg mx-auto">{error}</p>
+          </>
+        )}
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 dark:bg-blue-500 text-white hover:bg-blue-500 dark:hover:bg-blue-400 transition-colors"
+          className="mt-4 px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 dark:bg-blue-500 text-white hover:bg-blue-500 dark:hover:bg-blue-400 transition-colors block mx-auto"
         >
           Réessayer
         </button>

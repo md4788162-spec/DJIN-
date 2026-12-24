@@ -1135,6 +1135,33 @@ export interface VipEliteSpecialStatItem {
   flashscore?: VipElitePickItem['flashscore'];
 }
 
+export interface VipEliteMultiSportPickItem {
+  sportId: 1 | 2 | 3 | 4;
+  sportLabel: 'Football' | 'Hockey sur glace' | 'Basketball' | 'Tennis';
+  matchId: number;
+  fixtureKey: string;
+  league: string;
+  homeTeam: string;
+  awayTeam: string;
+  homeLogo: string | null;
+  awayLogo: string | null;
+  kickoffUnix: number;
+  marketCategory: string | null;
+  selection: string | null;
+  optionKey: string | null;
+  odds: number | null;
+  probability: number | null;
+  impliedProbability: number | null;
+  riskLevel: 'faible' | 'modéré' | 'élevé' | null;
+  analysis: string | null;
+  availableMarkets: string[];
+  availableOptionsCount: number;
+}
+
+export interface VipEliteSafePickItem extends VipEliteMultiSportPickItem {
+  minOddsTarget: number;
+}
+
 export interface VipEliteDailyApiResponse {
   dateKey: string;
   publishedAt: string | null;
@@ -1157,6 +1184,10 @@ export interface VipEliteDailyApiResponse {
   yellowCardsSpecialPicks?: VipEliteSpecialStatItem[];
   foulsSpecialPicks?: VipEliteSpecialStatItem[];
   cornersSpecialPicks?: VipEliteSpecialStatItem[];
+  basketballPicks?: VipEliteMultiSportPickItem[];
+  tennisPicks?: VipEliteMultiSportPickItem[];
+  hockeyPicks?: VipEliteMultiSportPickItem[];
+  safePick?: VipEliteSafePickItem | null;
 }
 
 export interface FavoriteSummaryMatchInput {

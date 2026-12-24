@@ -324,7 +324,7 @@ export function PlansView({
               0 FCFA
             </div>
             <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300 pt-2">
-              <li>• 1 match Football + 1 match Basket détaillés ouverts chaque jour (par numéro de compte)</li>
+              <li>• 3 matchs gratuits par jour (2 matchs Football + 1 match Basket détaillés par numéro de compte)</li>
               <li>• Signaux gratuits : 1 match sélectionné chaque 1 heure</li>
               <li>• Flux 1xBet en direct, à venir, terminés et FIFA Virtuel</li>
               <li>• 30 derniers signaux dans l&apos;historique</li>

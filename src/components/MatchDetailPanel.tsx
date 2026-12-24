@@ -592,7 +592,7 @@ export function MatchDetailPanel({
           setQuotaExceeded(true);
           setLockReason(
             json?.reason ||
-              'Quota gratuit du jour atteint (1 match Football + 1 match Basket par jour par numéro de compte). Passez à l’Abonnement VIP Premium.'
+              'Quota gratuit du jour atteint (2 matchs Football + 1 match Basket, soit 3 matchs gratuits/jour par numéro de compte). Passez à l’Abonnement VIP Premium.'
           );
         } else {
           setAccessState('allowed');
@@ -983,7 +983,7 @@ export function MatchDetailPanel({
                     </h3>
                     <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                       {lockReason ||
-                        'Votre accès gratuit du jour est utilisé pour ce numéro de compte. Gratuit ouvert : 1 match Football + 1 match Basket chaque jour.'}
+                        'Votre accès gratuit du jour est utilisé pour ce numéro de compte. Gratuit ouvert : 2 matchs Football + 1 match Basket (3 matchs gratuits) chaque jour.'}
                     </p>
                   </div>
 
@@ -1796,82 +1796,42 @@ export function MatchDetailPanel({
                     return Number.isFinite(n) && n > 1 ? n : null;
                   };
 
-                  const formatted1x2 = /^(victoire|match\s*nul|nul|draw|win)/i.test(
-                    analysis.oneXTwoPick || ''
-                  )
-                    ? analysis.oneXTwoPick
-                    : analysis.oneXTwoPick
-                      ? `Victoire ${analysis.oneXTwoPick}`
-                      : '';
+                  const isOverPick = (txt?: string): boolean => {
+                    if (!txt) return false;
+                    return (
+                      /\b(plus\s+de|over)\b|\+\s*\d/i.test(txt) &&
+                      !/\b(moins\s+de|under)\b/i.test(txt)
+                    );
+                  };
+                  const isUnderPick = (txt?: string): boolean => {
+                    if (!txt) return false;
+                    return (
+                      /\b(moins\s+de|under)\b/i.test(txt) &&
+                      !/\b(plus\s+de|over)\b/i.test(txt)
+                    );
+                  };
 
-                  if (formatted1x2) {
+                  // 1. Corners (Plus ou Moins)
+                  if (!isNoDiscipline && avail?.hasCorners !== false && analysis.cornersPick) {
                     candidates.push({
-                      category: '1X2',
-                      pick: formatted1x2,
-                      conf: clampPct(mc?.oneXTwoConfidence ?? baseConf, 40, 96),
-                      odd: extractOdd(formatted1x2),
+                      category: 'Corners',
+                      pick: analysis.cornersPick,
+                      conf: clampPct(mc?.cornersConfidence ?? baseConf - 5, 40, 94),
+                      odd: extractOdd(analysis.cornersPick),
                     });
                   }
-                  if (avail?.hasDoubleChance !== false && analysis.doubleChancePick) {
+
+                  // 2. Total Buts — Plus de buts uniquement (Over)
+                  if (analysis.totalGoalsPick && isOverPick(analysis.totalGoalsPick)) {
                     candidates.push({
-                      category: 'Double Chance',
-                      pick: analysis.doubleChancePick,
-                      conf: clampPct(mc?.doubleChanceConfidence ?? baseConf, 42, 96),
-                      odd: extractOdd(analysis.doubleChancePick),
-                    });
-                  }
-                  if (analysis.totalGoalsPick) {
-                    candidates.push({
-                      category: 'Total Buts',
+                      category: 'Plus de buts',
                       pick: analysis.totalGoalsPick,
                       conf: clampPct(mc?.totalGoalsConfidence ?? baseConf, 40, 95),
                       odd: extractOdd(analysis.totalGoalsPick),
                     });
                   }
-                  const isFifaVirtualTop =
-                    fmt === 'fifa4x4' ||
-                    fmt === 'fifa3x3' ||
-                    fmt === 'rush5x5' ||
-                    fmt === 'penalty' ||
-                    fmt === 'virtualFootball' ||
-                    match.SI === 85 ||
-                    match.SI === 276 ||
-                    /fifa|fc\s*2[3456]|4\s*[x×]\s*4|3\s*[x×]\s*3|5\s*[x×]\s*5|\brush\b|\bpenalty\b|esoccer|esports?\s*battle|volta/i.test(
-                      `${match.SN || ''} ${match.L || ''}`
-                    );
-                  if (analysis.bttsPick) {
-                    const cleanFootballBtts =
-                      !isFifaVirtualTop &&
-                      /\b[2-9]\s*\+|\b\([2-9]\)|chaque\s+[eé]quipe\s+marque\s+[2-9]/i.test(
-                        analysis.bttsPick
-                      )
-                        ? `Les deux marquent : ${Number(analysis.goalProjection?.bttsYes ?? 50) >= 52 ? 'Oui' : 'Non'}`
-                        : analysis.bttsPick;
-                    candidates.push({
-                      category: isFifaVirtualTop
-                        ? 'Temps régl. · Chaque équipe'
-                        : 'Deux équipes marquent',
-                      pick: cleanFootballBtts,
-                      conf: clampPct(mc?.bttsConfidence ?? baseConf - 2, 40, 95),
-                      odd: isFifaVirtualTop
-                        ? avail?.recommendedEachTeamPick?.odd ?? extractOdd(cleanFootballBtts)
-                        : extractOdd(cleanFootballBtts),
-                    });
-                  }
-                  if (isFifaVirtualTop && !hideHt && analysis.firstHalfBttsPick) {
-                    candidates.push({
-                      category: '1ère MT · Chaque équipe',
-                      pick: analysis.firstHalfBttsPick,
-                      conf: clampPct(
-                        mc?.firstHalfBttsConfidence ?? mc?.firstHalfConfidence ?? baseConf - 2,
-                        40,
-                        95
-                      ),
-                      odd:
-                        avail?.recommendedFirstHalfEachTeamPick?.odd ??
-                        extractOdd(analysis.firstHalfBttsPick),
-                    });
-                  }
+
+                  // 3. 1ère Mi-temps — Buts (Plus ou Moins)
                   if (!hideHt && analysis.firstHalfTotalGoals) {
                     candidates.push({
                       category: '1ère Mi-temps',
@@ -1880,16 +1840,38 @@ export function MatchDetailPanel({
                       odd: extractOdd(analysis.firstHalfTotalGoals),
                     });
                   }
-                  if (analysis.handicapPick) {
+
+                  // 4. Cartons — Moins de cartons uniquement (Under)
+                  if (
+                    !isNoDiscipline &&
+                    avail?.hasYellowCards !== false &&
+                    analysis.yellowCardsPick &&
+                    isUnderPick(analysis.yellowCardsPick)
+                  ) {
                     candidates.push({
-                      category: 'Handicap',
-                      pick: analysis.handicapPick,
-                      conf: clampPct(mc?.handicapConfidence ?? baseConf - 3, 40, 95),
-                      odd: extractOdd(analysis.handicapPick),
+                      category: 'Moins de cartons',
+                      pick: analysis.yellowCardsPick,
+                      conf: clampPct(mc?.yellowCardsConfidence ?? baseConf - 6, 40, 94),
+                      odd: extractOdd(analysis.yellowCardsPick),
                     });
                   }
 
+                  // 5. Fautes (Plus ou Moins)
+                  if (!isNoDiscipline && avail?.hasFouls !== false && analysis.foulsPick) {
+                    candidates.push({
+                      category: 'Fautes',
+                      pick: analysis.foulsPick,
+                      conf: clampPct(mc?.foulsConfidence ?? baseConf - 7, 40, 94),
+                      odd: extractOdd(analysis.foulsPick),
+                    });
+                  }
+
+                  const hasConcreteLine = (txt: string): number =>
+                    /\b(plus\s+de|moins\s+de|over|under)\b|[+-]\s*\d/i.test(txt) ? 1 : 0;
+
                   candidates.sort((a, b) => {
+                    const lineDiff = hasConcreteLine(b.pick) - hasConcreteLine(a.pick);
+                    if (lineDiff !== 0) return lineDiff;
                     if (b.conf !== a.conf) return b.conf - a.conf;
                     return (b.odd ? 1 : 0) - (a.odd ? 1 : 0);
                   });
@@ -1998,7 +1980,7 @@ export function MatchDetailPanel({
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                                  Score Possible #{idx + 1} · {item.score}
+                                  Score #{idx + 1} · {item.score}
                                 </span>
                                 <span className="px-2 py-0.5 rounded-md bg-blue-500/15 font-mono text-xs font-bold tabular-nums text-blue-700 dark:text-sky-400 shrink-0">
                                   {conf} %
@@ -2029,7 +2011,7 @@ export function MatchDetailPanel({
                       <div className="p-3.5 rounded-xl bg-[#F4F8FF] dark:bg-[#071124] border border-amber-400/35 dark:border-amber-500/25 space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                            MT-FIN 1 Possible · {analysis.mtFinPossible.pick}
+                            MT-FIN 1 · {analysis.mtFinPossible.pick}
                           </span>
                           <span className="px-2 py-0.5 rounded-md bg-blue-500/15 font-mono text-xs font-bold tabular-nums text-blue-700 dark:text-sky-400 shrink-0">
                             {clampPct(analysis.mtFinPossible.confidence, 0, 100)} %

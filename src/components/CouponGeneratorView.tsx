@@ -8,7 +8,6 @@ import {
   Crown,
   Download,
   Flame,
-  Layers,
   Lock,
   Radio,
   RefreshCw,
@@ -17,6 +16,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Ticket,
+  Trash2,
   Zap,
 } from 'lucide-react';
 import type { AppLanguage, TranslationBundle } from '../i18n/translations';
@@ -108,14 +108,8 @@ const MATCH_TIMING_OPTIONS: Array<{
   id: CouponMatchTiming;
   label: string;
   hint: string;
-  icon: typeof Layers;
+  icon: typeof Radio;
 }> = [
-  {
-    id: 'both',
-    label: 'À venir & En direct',
-    hint: 'Mix Live + Pré-match',
-    icon: Layers,
-  },
   {
     id: 'live',
     label: 'En direct',
@@ -145,8 +139,8 @@ function formatLegTiming(leg: CouponLeg): string {
 
 function getTimingLabel(timing?: CouponMatchTiming): string {
   if (timing === 'live') return 'En direct';
-  if (timing === 'upcoming') return 'À venir';
-  return 'À venir & En direct';
+  if (timing === 'both') return 'À venir & En direct';
+  return 'À venir';
 }
 
 const MONTHS_FR = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
@@ -189,7 +183,7 @@ export function CouponGeneratorView({
 }: CouponGeneratorViewProps) {
   const dayOptions = useMemo(() => buildUpcomingDays(), []);
   const [tier, setTier] = useState<'vip' | 'free'>(() => (isVip ? 'vip' : 'free'));
-  const [matchTiming, setMatchTiming] = useState<CouponMatchTiming>('both');
+  const [matchTiming, setMatchTiming] = useState<CouponMatchTiming>('upcoming');
   const [selectedDays, setSelectedDays] = useState<string[]>(() => [dayOptions[0].iso]);
   const [legCount, setLegCount] = useState<number>(5);
   const [oddsLevel, setOddsLevel] = useState<CouponOddsLevel>('low');
@@ -212,6 +206,10 @@ export function CouponGeneratorView({
   const [generating, setGenerating] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deletingLast, setDeletingLast] = useState<boolean>(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmDeleteLast, setConfirmDeleteLast] = useState<boolean>(false);
   const [exportingJson, setExportingJson] = useState<boolean>(false);
   const [exportedJson, setExportedJson] = useState<boolean>(false);
 
@@ -252,7 +250,11 @@ export function CouponGeneratorView({
       if (Array.isArray(json.coupons)) {
         setCoupons(json.coupons);
         if (json.coupons.length > 0) {
-          setActiveCouponId((prev) => prev ?? json.coupons![0].id);
+          setActiveCouponId((prev) =>
+            prev && json.coupons!.some((c) => c.id === prev) ? prev : json.coupons![0].id
+          );
+        } else {
+          setActiveCouponId(null);
         }
       }
     } catch {
@@ -374,6 +376,101 @@ export function CouponGeneratorView({
       }, 2200);
     } catch {
       // Ignore clipboard restriction
+    }
+  };
+
+  useEffect(() => {
+    if (!confirmDeleteId && !confirmDeleteLast) return;
+    const timer = window.setTimeout(() => {
+      setConfirmDeleteId(null);
+      setConfirmDeleteLast(false);
+    }, 4500);
+    return () => window.clearTimeout(timer);
+  }, [confirmDeleteId, confirmDeleteLast]);
+
+  const handleDeleteCoupon = async (couponId: string) => {
+    if (confirmDeleteId !== couponId) {
+      setConfirmDeleteLast(false);
+      setConfirmDeleteId(couponId);
+      return;
+    }
+    setConfirmDeleteId(null);
+    setDeletingId(couponId);
+    setError(null);
+    try {
+      const freshToken = onRefreshAuthToken ? await onRefreshAuthToken() : authToken;
+      const { res, rawText } = await fetchWithProxyRecovery(
+        `/api/coupons/${encodeURIComponent(couponId)}`,
+        {
+          method: 'DELETE',
+          credentials: 'same-origin',
+          headers: buildHeaders(false, freshToken),
+        }
+      );
+      const json = await parseResponseTextSafe<{
+        ok?: boolean;
+        coupons?: GeneratedCoupon[];
+        error?: string;
+      }>(res, rawText);
+      if (!res.ok) {
+        throw new Error(json?.error || `HTTP ${res.status}`);
+      }
+      const nextCoupons = Array.isArray(json.coupons)
+        ? json.coupons
+        : coupons.filter((c) => c.id !== couponId);
+      setCoupons(nextCoupons);
+      setActiveCouponId((prev) => {
+        if (prev && prev !== couponId && nextCoupons.some((c) => c.id === prev)) {
+          return prev;
+        }
+        return nextCoupons[0]?.id ?? null;
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur lors de la suppression du coupon');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleDeleteLastCoupon = async () => {
+    if (!confirmDeleteLast) {
+      setConfirmDeleteId(null);
+      setConfirmDeleteLast(true);
+      return;
+    }
+    setConfirmDeleteLast(false);
+    setDeletingLast(true);
+    setError(null);
+    try {
+      const freshToken = onRefreshAuthToken ? await onRefreshAuthToken() : authToken;
+      const { res, rawText } = await fetchWithProxyRecovery('/api/coupons/last', {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        headers: buildHeaders(false, freshToken),
+      });
+      const json = await parseResponseTextSafe<{
+        ok?: boolean;
+        deletedId?: string | null;
+        coupons?: GeneratedCoupon[];
+        error?: string;
+      }>(res, rawText);
+      if (!res.ok) {
+        throw new Error(json?.error || `HTTP ${res.status}`);
+      }
+      const nextCoupons = Array.isArray(json.coupons)
+        ? json.coupons
+        : coupons.slice(1);
+      setCoupons(nextCoupons);
+      setActiveCouponId((prev) => {
+        if (prev && prev !== json.deletedId && nextCoupons.some((c) => c.id === prev)) {
+          return prev;
+        }
+        return nextCoupons[0]?.id ?? null;
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur lors de la suppression du dernier coupon');
+    } finally {
+      setDeletingLast(false);
     }
   };
 
@@ -535,7 +632,7 @@ export function CouponGeneratorView({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {MATCH_TIMING_OPTIONS.map((opt) => {
             const Icon = opt.icon;
             const active = matchTiming === opt.id;
@@ -817,24 +914,50 @@ export function CouponGeneratorView({
         </div>
       ) : activeCoupon ? (
         <div className="space-y-4">
-          {coupons.length > 1 && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              {coupons.map((cpn, idx) => (
-                <button
-                  key={cpn.id}
-                  type="button"
-                  onClick={() => setActiveCouponId(cpn.id)}
-                  className={`px-3.5 py-2 text-xs font-mono tabular-nums rounded-xl border whitespace-nowrap shrink-0 transition-colors ${
-                    activeCoupon.id === cpn.id
-                      ? 'bg-blue-600 dark:bg-blue-500 text-white border-blue-600 dark:border-blue-500 font-semibold'
-                      : 'bg-white dark:bg-[#0B172E] border-blue-100 dark:border-blue-500/20 text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {idx === 0 ? 'Dernier ticket' : `Ticket #${idx + 1}`} · {cpn.tier === 'vip' ? 'VIP 98%' : 'Gratuit 88%'} · Cote {cpn.totalOdds.toFixed(2)}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {coupons.length > 0 && (
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 min-w-0 flex-1">
+                {coupons.map((cpn, idx) => (
+                  <button
+                    key={cpn.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveCouponId(cpn.id);
+                      setConfirmDeleteId(null);
+                    }}
+                    className={`px-3.5 py-2 text-xs font-mono tabular-nums rounded-xl border whitespace-nowrap shrink-0 transition-colors ${
+                      activeCoupon.id === cpn.id
+                        ? 'bg-blue-600 dark:bg-blue-500 text-white border-blue-600 dark:border-blue-500 font-semibold'
+                        : 'bg-white dark:bg-[#0B172E] border-blue-100 dark:border-blue-500/20 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {idx === 0 ? 'Dernier ticket' : `Ticket #${idx + 1}`} · {cpn.tier === 'vip' ? 'VIP 98%' : 'Gratuit 88%'} · Cote {cpn.totalOdds.toFixed(2)}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => void handleDeleteLastCoupon()}
+              disabled={deletingLast || deletingId !== null}
+              className={`px-3 py-2 text-xs font-semibold rounded-xl border whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors disabled:opacity-60 ${
+                confirmDeleteLast
+                  ? 'bg-rose-600 border-rose-600 text-white hover:bg-rose-500'
+                  : 'bg-white dark:bg-[#0B172E] border-rose-500/35 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10'
+              }`}
+              title="Supprimer le dernier coupon généré"
+            >
+              <Trash2 className={`w-3.5 h-3.5 ${deletingLast ? 'animate-pulse' : ''}`} aria-hidden="true" />
+              <span>
+                {deletingLast
+                  ? 'Suppression…'
+                  : confirmDeleteLast
+                    ? 'Confirmer ?'
+                    : 'Supprimer dernier'}
+              </span>
+            </button>
+          </div>
 
           <section
             className={`rounded-2xl border overflow-hidden shadow-sm ${
@@ -843,37 +966,61 @@ export function CouponGeneratorView({
                 : 'bg-white dark:bg-[#0B172E] border-blue-100 dark:border-blue-500/25'
             }`}
           >
-            <div className="px-5 py-4 border-b border-blue-100 dark:border-blue-500/20 flex flex-wrap items-center justify-between gap-3">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
-                  {activeCoupon.tier === 'vip' ? (
-                    <Crown className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Ticket className="w-4 h-4 text-blue-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
-                  )}
-                  <span>{activeCoupon.analysisLabel}</span>
+            <div className="px-5 py-4 border-b border-blue-100 dark:border-blue-500/20 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
+                    {activeCoupon.tier === 'vip' ? (
+                      <Crown className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Ticket className="w-4 h-4 text-blue-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{activeCoupon.analysisLabel}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+                    <span>{activeCoupon.sportLabel}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{getTimingLabel(activeCoupon.matchTiming)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{activeCoupon.legs.length} sélection{activeCoupon.legs.length > 1 ? 's' : ''}</span>
+                    {activeCoupon.oddsLevel && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          Cotes {activeCoupon.oddsLevel === 'low' ? 'Faibles' : activeCoupon.oddsLevel === 'high' ? 'Élevées' : 'Moyennes'}
+                        </span>
+                      </>
+                    )}
+                    <span aria-hidden="true">·</span>
+                    <span>{new Date(activeCoupon.createdAt).toLocaleString('fr-FR')}</span>
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                  <span>{activeCoupon.sportLabel}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{getTimingLabel(activeCoupon.matchTiming)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{activeCoupon.legs.length} sélection{activeCoupon.legs.length > 1 ? 's' : ''}</span>
-                  {activeCoupon.oddsLevel && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span>
-                        Cotes {activeCoupon.oddsLevel === 'low' ? 'Faibles' : activeCoupon.oddsLevel === 'high' ? 'Élevées' : 'Moyennes'}
-                      </span>
-                    </>
-                  )}
-                  <span aria-hidden="true">·</span>
-                  <span>{new Date(activeCoupon.createdAt).toLocaleString('fr-FR')}</span>
-                </div>
+
+                <button
+                  type="button"
+                  onClick={() => void handleDeleteCoupon(activeCoupon.id)}
+                  disabled={deletingId === activeCoupon.id || deletingLast}
+                  aria-label={confirmDeleteId === activeCoupon.id ? 'Confirmer la suppression du coupon' : 'Supprimer ce coupon'}
+                  title="Supprimer ce coupon"
+                  className={`px-3 py-2 text-xs font-semibold rounded-xl border whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors disabled:opacity-60 ${
+                    confirmDeleteId === activeCoupon.id
+                      ? 'bg-rose-600 border-rose-600 text-white hover:bg-rose-500'
+                      : 'bg-rose-500/10 border-rose-500/35 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20'
+                  }`}
+                >
+                  <Trash2 className={`w-3.5 h-3.5 ${deletingId === activeCoupon.id ? 'animate-pulse' : ''}`} aria-hidden="true" />
+                  <span>
+                    {deletingId === activeCoupon.id
+                      ? 'Suppression…'
+                      : confirmDeleteId === activeCoupon.id
+                        ? 'Confirmer ?'
+                        : 'Supprimer'}
+                  </span>
+                </button>
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="text-right font-mono tabular-nums">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="text-left sm:text-right font-mono tabular-nums">
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">Cote totale</div>
                   <div className="text-lg font-bold text-blue-700 dark:text-sky-400">
                     {activeCoupon.totalOdds.toFixed(2)}

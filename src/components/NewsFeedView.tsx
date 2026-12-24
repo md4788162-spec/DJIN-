@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowUpRight, Newspaper, RefreshCw } from 'lucide-react';
+import { ArrowUpRight, Newspaper, RefreshCw, WifiOff } from 'lucide-react';
+import { isOfflineErrorText, OFFLINE_ERROR_MESSAGE } from '../lib/networkError';
 import type { NewsArticle } from '../types/radarMatch';
 
 interface NewsFeedViewProps {
@@ -111,10 +112,21 @@ export function NewsFeedView({
 
       {error && articles.length === 0 ? (
         <div className="bg-white dark:bg-[#0B172E] border border-red-200 dark:border-red-900/60 rounded-2xl p-8 text-center">
-          <p className="text-sm font-semibold text-red-700 dark:text-red-400">
-            Impossible de charger les actualités Flashscore
-          </p>
-          <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{error}</p>
+          {isOfflineErrorText(error) ? (
+            <div className="inline-flex flex-col items-center gap-2">
+              <WifiOff className="w-6 h-6 text-slate-400" aria-hidden="true" />
+              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                {OFFLINE_ERROR_MESSAGE}
+              </p>
+            </div>
+          ) : (
+            <>
+              <p className="text-sm font-semibold text-red-700 dark:text-red-400">
+                Impossible de charger les actualités Flashscore
+              </p>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{error}</p>
+            </>
+          )}
           <button
             type="button"
             onClick={onRefresh}

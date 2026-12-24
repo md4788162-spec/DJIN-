@@ -45,6 +45,12 @@ import { TRANSLATIONS, type AppLanguage } from './i18n/translations';
 import { buildVipExportFilename, downloadJsonFile } from './lib/exportVipJson';
 import { parseJsonSafe } from './lib/safeFetchJson';
 import {
+  loadFirestorePublicSignals,
+  loadFirestoreVipHistory,
+  mergeVipHistoryResponses,
+  syncFinishedVipHistoryToFirestore,
+} from './lib/vipHistoryFirestore';
+import {
   getCachedVerifiedFinishedGames,
   getSavedAnalysisPriorityLeagues,
   getSnapshotsForVerification,
@@ -66,12 +72,14 @@ import { MatchFeedTable } from './components/MatchFeedTable';
 import { NavigationBar } from './components/NavigationBar';
 import { NewsFeedView } from './components/NewsFeedView';
 import { OnboardingCarousel } from './components/OnboardingCarousel';
+import { PermissionsTermsGate } from './components/PermissionsTermsGate';
 import { PhoneAccountGate } from './components/PhoneAccountGate';
 import { PlansView } from './components/PlansView';
 import { SettingsAdminView } from './components/SettingsAdminView';
 import { TechShowcaseSection } from './components/TechShowcaseSection';
 import { UpcomingFeedTable } from './components/UpcomingFeedTable';
 import { VipDailyPackSection } from './components/VipDailyPackSection';
+import { formatFriendlyError, OFFLINE_ERROR_MESSAGE } from './lib/networkError';
 import {
   extractMarkets,
   FINISHED_DAY_OPTIONS,
@@ -94,6 +102,8 @@ import type {
   FavoritesConsolidatedSummary,
   FavoritesSummaryApiResponse,
   FavoriteSummaryMatchInput,
+  FreeDailyPickItem,
+  FreeDailyPicksApiResponse,
   GlobalSignalHistoryItem,
   HomeSubTab,
   MatchAiAnalysis,
@@ -113,9 +123,37 @@ const PHONE_ADMIN_TOKEN_STORAGE_KEY = 'radar_phone_admin_token';
 const PHONE_TOKEN_STORAGE_KEY = 'radar_phone_token';
 const PREFS_STORAGE_KEY = 'radar_match_prefs';
 const ONBOARDING_SEEN_STORAGE_KEY = 'radar_match_onboarding_v1';
+const PERMISSIONS_TERMS_STORAGE_KEY = 'radar_match_permissions_terms_v1';
 const BLUE_WHITE_THEME_MIGRATION_KEY = 'radar_match_blue_white_v1';
 const FAVORITES_STORAGE_KEY = 'radar_match_favorites_v1';
+const FAVORITE_LEAGUES_STORAGE_KEY = 'radar_match_favorite_leagues_v1';
 const FAVORITE_SNAPSHOTS_STORAGE_KEY = 'radar_match_favorite_snapshots_v1';
+
+function normalizeLeagueKey(name: string): string {
+  return name.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function loadInitialFavoriteLeagues(): string[] {
+  try {
+    const raw = localStorage.getItem(FAVORITE_LEAGUES_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const item of parsed) {
+      if (typeof item !== 'string') continue;
+      const trimmed = item.trim();
+      const key = normalizeLeagueKey(trimmed);
+      if (!trimmed || !key || seen.has(key)) continue;
+      seen.add(key);
+      out.push(trimmed.slice(0, 120));
+    }
+    return out.slice(0, 30);
+  } catch {
+    return [];
+  }
+}
 
 function loadInitialFavoriteIds(): number[] {
   try {
@@ -295,6 +333,35 @@ export default function App() {
     setShowOnboarding(false);
   }, []);
 
+  const [permissionsAccepted, setPermissionsAccepted] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(PERMISSIONS_TERMS_STORAGE_KEY) === 'accepted';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleAcceptPermissionsTerms = useCallback(
+    ({ notificationsEnabled }: { notificationsEnabled: boolean }) => {
+      try {
+        localStorage.setItem(PERMISSIONS_TERMS_STORAGE_KEY, 'accepted');
+      } catch {
+        // ignore storage errors
+      }
+      if (notificationsEnabled) {
+        setNotifPermission('granted');
+      } else if (typeof window !== 'undefined' && 'Notification' in window) {
+        try {
+          setNotifPermission(Notification.permission);
+        } catch {
+          // ignore
+        }
+      }
+      setPermissionsAccepted(true);
+    },
+    []
+  );
+
   const [activeTab, setActiveTab] = useState<PrimaryTab>(() => {
     if (typeof window !== 'undefined') {
       const tab = new URLSearchParams(window.location.search).get('tab');
@@ -322,6 +389,10 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [quickFilter, setQuickFilter] = useState<'all' | 'goals' | 'goalless' | 'withStats'>('all');
   const [favoriteIds, setFavoriteIds] = useState<number[]>(() => loadInitialFavoriteIds());
+  const [favoriteLeagues, setFavoriteLeagues] = useState<string[]>(() =>
+    loadInitialFavoriteLeagues()
+  );
+  const [favoriteLeaguesOnly, setFavoriteLeaguesOnly] = useState<boolean>(false);
   const [favoriteSnapshots, setFavoriteSnapshots] = useState<
     Record<number, FavoriteSummaryMatchInput>
   >(() => loadInitialFavoriteSnapshots());
@@ -342,7 +413,34 @@ export default function App() {
     }
   }, [favoriteIds]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(FAVORITE_LEAGUES_STORAGE_KEY, JSON.stringify(favoriteLeagues));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [favoriteLeagues]);
+
   const favoriteIdSet = useMemo(() => new Set<number>(favoriteIds), [favoriteIds]);
+  const favoriteLeagueKeySet = useMemo(
+    () => new Set<string>(favoriteLeagues.map(normalizeLeagueKey)),
+    [favoriteLeagues]
+  );
+
+  const toggleFavoriteLeague = useCallback((leagueName: string) => {
+    const trimmed = leagueName.trim();
+    const key = normalizeLeagueKey(trimmed);
+    if (!trimmed || !key) return;
+    setFavoriteLeagues((prev) => {
+      const exists = prev.some((l) => normalizeLeagueKey(l) === key);
+      if (exists) {
+        const next = prev.filter((l) => normalizeLeagueKey(l) !== key);
+        if (next.length === 0) setFavoriteLeaguesOnly(false);
+        return next;
+      }
+      return [trimmed.slice(0, 120), ...prev].slice(0, 30);
+    });
+  }, []);
 
   useEffect(() => {
     try {
@@ -396,9 +494,9 @@ export default function App() {
     source: null,
     isAdmin: false,
     email: null,
-    freeQuotaRemaining: 2,
-    freeFootballRemaining: 1,
-    freeFootballLimit: 1,
+    freeQuotaRemaining: 3,
+    freeFootballRemaining: 2,
+    freeFootballLimit: 2,
     freeBasketballRemaining: 1,
     freeBasketballLimit: 1,
     freeWindowResetAtMs: Date.now() + 24 * 60 * 60 * 1000,
@@ -436,6 +534,8 @@ export default function App() {
   const [vipEliteError, setVipEliteError] = useState<string | null>(null);
   const [vipHistoryData, setVipHistoryData] = useState<VipHistoryApiResponse | null>(null);
   const [vipHistoryLoading, setVipHistoryLoading] = useState(false);
+  const [freeDailyData, setFreeDailyData] = useState<FreeDailyPicksApiResponse | null>(null);
+  const [freeDailyLoading, setFreeDailyLoading] = useState(false);
 
   const t = TRANSLATIONS[prefs.language];
   const lang = prefs.language;
@@ -902,7 +1002,7 @@ export default function App() {
         setDailyPackData(json);
       } catch (err) {
         if (!silent) {
-          setDailyPackError(err instanceof Error ? err.message : 'Erreur chargement VIP Élite');
+          setDailyPackError(formatFriendlyError(err, 'Erreur chargement VIP Élite'));
         }
       } finally {
         if (!silent) setDailyPackLoading(false);
@@ -935,7 +1035,7 @@ export default function App() {
       }
       setDailyPackData(json);
     } catch (err) {
-      setDailyPackError(err instanceof Error ? err.message : 'Erreur actualisation VIP Élite');
+      setDailyPackError(formatFriendlyError(err, 'Erreur actualisation VIP Élite'));
     } finally {
       setDailyPackRefreshing(false);
     }
@@ -991,7 +1091,7 @@ export default function App() {
           }
         }
       } catch (err) {
-        setDailyPackError(err instanceof Error ? err.message : 'Erreur suppression VIP Élite');
+        setDailyPackError(formatFriendlyError(err, 'Erreur suppression VIP Élite'));
       } finally {
         setDailyPackClearing(false);
       }
@@ -1024,7 +1124,7 @@ export default function App() {
         }
       } catch (err) {
         if (!silent) {
-          setVipEliteError(err instanceof Error ? err.message : 'Erreur chargement VIP Élite');
+          setVipEliteError(formatFriendlyError(err, 'Erreur chargement VIP Élite'));
         }
       } finally {
         if (!silent) setVipEliteLoading(false);
@@ -1032,6 +1132,46 @@ export default function App() {
     },
     [clientId, getFreshAuthToken, effectiveAuthToken, phoneAdminToken, vipToken, phoneToken, accountPhone]
   );
+
+  const fetchFreeDailyPicks = useCallback(async (forceFresh = false) => {
+    setFreeDailyLoading(true);
+    try {
+      const qs = forceFresh ? '?fresh=1' : '';
+      const res = await fetch(`/api/free/daily-picks${qs}`);
+      const json = await parseJsonSafe<FreeDailyPicksApiResponse>(res);
+      if (res.ok && json) {
+        setFreeDailyData(json);
+      }
+    } catch {
+      // Keep previous free picks if available
+    } finally {
+      setFreeDailyLoading(false);
+    }
+  }, []);
+
+  const handleOpenFreePick = useCallback((pick: FreeDailyPickItem) => {
+    const raw = (pick.rawMatch && typeof pick.rawMatch === 'object'
+      ? { ...pick.rawMatch }
+      : {
+          I: pick.matchId,
+          SI: pick.sportId,
+          SN: pick.sportLabel,
+          L: pick.league,
+          O1: pick.homeTeam,
+          O2: pick.awayTeam,
+          O1IMG: pick.homeImages,
+          O2IMG: pick.awayImages,
+          S: pick.kickoffUnix ?? undefined,
+        }) as LiveMatchRaw;
+    if (typeof raw.I !== 'number') raw.I = pick.matchId;
+    if (typeof raw.SI !== 'number') raw.SI = pick.sportId;
+    if (!raw.SN) raw.SN = pick.sportLabel;
+    if (!raw.L) raw.L = pick.league;
+    if (!raw.O1) raw.O1 = pick.homeTeam;
+    if (!raw.O2) raw.O2 = pick.awayTeam;
+    setSelectedMatchMode(pick.isLive ? 'live' : 'upcoming');
+    setSelectedMatch(raw);
+  }, []);
 
   const handleAdminRefreshVipElite = useCallback(async () => {
     setVipEliteRefreshing(true);
@@ -1060,11 +1200,13 @@ export default function App() {
         setVipEliteError(null);
       }
     } catch (err) {
-      setVipEliteError(err instanceof Error ? err.message : 'Erreur actualisation VIP Élite');
+      setVipEliteError(formatFriendlyError(err, 'Erreur actualisation VIP Élite'));
     } finally {
       setVipEliteRefreshing(false);
     }
   }, [clientId, getFreshAuthToken, effectiveAuthToken, phoneAdminToken, phoneToken]);
+
+  const firestoreVipHistoryDocIdsRef = useRef<Set<string>>(new Set());
 
   const fetchVipHistory = useCallback(
     async (forceFresh = false, silent = false) => {
@@ -1077,11 +1219,50 @@ export default function App() {
         if (phoneToken) headers['x-phone-token'] = phoneToken;
         if (accountPhone) headers['x-phone-account'] = accountPhone;
 
-        const res = await fetch(`/api/vip/history${forceFresh ? '?fresh=1' : ''}`, { headers });
-        if (!res.ok) return;
-        const json = await parseJsonSafe<VipHistoryApiResponse>(res);
-        if (json && Array.isArray(json.items)) {
-          setVipHistoryData(json);
+        const [apiRes, firestoreRes] = await Promise.all([
+          fetch(`/api/vip/history${forceFresh ? '?fresh=1' : ''}`, { headers }).catch(() => null),
+          loadFirestoreVipHistory().catch(() => null),
+        ]);
+
+        let serverItems: VipHistoryApiResponse['items'] = [];
+        let isVipFlag = isVip;
+        if (apiRes && apiRes.ok) {
+          const json = await parseJsonSafe<VipHistoryApiResponse>(apiRes);
+          if (json && Array.isArray(json.items)) {
+            serverItems = json.items;
+            isVipFlag = Boolean(json.isVip);
+          }
+        }
+
+        const fsItems = firestoreRes?.entries ?? [];
+        if (firestoreRes) {
+          for (const id of firestoreRes.docIds) {
+            firestoreVipHistoryDocIdsRef.current.add(id);
+          }
+        }
+
+        if (serverItems.length > 0 || fsItems.length > 0 || (apiRes && apiRes.ok)) {
+          setVipHistoryData(mergeVipHistoryResponses(serverItems, fsItems, isVipFlag));
+        }
+
+        if (
+          firestoreRes &&
+          serverItems.length > 0 &&
+          user?.uid &&
+          user.emailVerified &&
+          isAdminEmail(user.email)
+        ) {
+          void user
+            .getIdToken()
+            .then((idToken) =>
+              syncFinishedVipHistoryToFirestore({
+                entries: serverItems,
+                existingDocIds: firestoreVipHistoryDocIdsRef.current,
+                adminUid: user.uid,
+                idToken,
+              })
+            )
+            .catch(() => 0);
         }
       } catch {
         // Silent retry on next refresh
@@ -1089,7 +1270,7 @@ export default function App() {
         if (!silent) setVipHistoryLoading(false);
       }
     },
-    [clientId, effectiveAuthToken, phoneAdminToken, vipToken, phoneToken, accountPhone]
+    [clientId, effectiveAuthToken, phoneAdminToken, vipToken, phoneToken, accountPhone, isVip, user]
   );
 
   const buildVipExportPayload = useCallback(async (): Promise<Record<string, unknown>> => {
@@ -1181,9 +1362,15 @@ export default function App() {
       void fetchVipDailyPack(false);
     } else if (activeTab === 'vip') {
       void fetchVipEliteDaily(Boolean(vipEliteData));
+      void fetchFreeDailyPicks(false);
       void fetchVipHistory(false, true);
+      const timer = window.setInterval(() => {
+        void fetchVipHistory(false, true);
+      }, 60 * 1000);
+      return () => window.clearInterval(timer);
     }
-  }, [activeTab, phoneUser, refreshVipStatus, fetchMyServerPayments, fetchVipDailyPack, fetchVipHistory, fetchVipEliteDaily]);
+    return undefined;
+  }, [activeTab, phoneUser, refreshVipStatus, fetchMyServerPayments, fetchVipDailyPack, fetchVipHistory, fetchVipEliteDaily, fetchFreeDailyPicks]);
 
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
@@ -1222,39 +1409,45 @@ export default function App() {
   // Load public signal history & user-specific Firestore collections
   const loadFirestoreCollections = useCallback(async () => {
     try {
-      const sigQuery = query(
-        collection(db, 'signals'),
-        where('isPublic', '==', true),
-        orderBy('createdAt', 'desc'),
-        limit(50)
-      );
-      const sigSnap = await getDocs(sigQuery);
-      const mappedGlobal: GlobalSignalHistoryItem[] = sigSnap.docs.map((d) => {
-        const x = d.data();
-        return {
-          id: d.id,
-          matchId: Number(x.matchId || 0),
-          sportId: Number(x.sportId || 1),
-          league: String(x.league || ''),
-          homeTeam: String(x.homeTeam || ''),
-          awayTeam: String(x.awayTeam || ''),
-          homeLogo: x.homeLogo ? String(x.homeLogo) : undefined,
-          awayLogo: x.awayLogo ? String(x.awayLogo) : undefined,
-          marketType: String(x.marketType || '1X2'),
-          prediction: String(x.prediction || ''),
-          exactScorePrediction: x.exactScorePrediction ? String(x.exactScorePrediction) : undefined,
-          halfTimePrediction: x.halfTimePrediction ? String(x.halfTimePrediction) : undefined,
-          odds: Number(x.odds || 1),
-          confidence: Number(x.confidence || 0),
-          tier: x.tier === 'free' ? 'free' : 'vip',
-          status:
-            x.status === 'won' || x.status === 'lost' || x.status === 'cancelled'
-              ? x.status
-              : 'active',
-          finalScore: x.finalScore ? String(x.finalScore) : undefined,
-          createdAtText: x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString('fr-FR') : 'Récent',
-        };
-      });
+      const publicDocs = await loadFirestorePublicSignals();
+      const mappedGlobal: GlobalSignalHistoryItem[] = publicDocs
+        .map(({ id, data: x }) => {
+          const rawCreated = typeof x.createdAt === 'string' ? Date.parse(x.createdAt) : 0;
+          return {
+            sortMs: Number.isFinite(rawCreated) ? rawCreated : 0,
+            item: {
+              id,
+              matchId: Number(x.matchId || 0),
+              sportId: Number(x.sportId || 1),
+              league: String(x.league || ''),
+              homeTeam: String(x.homeTeam || ''),
+              awayTeam: String(x.awayTeam || ''),
+              homeLogo: x.homeLogo ? String(x.homeLogo) : undefined,
+              awayLogo: x.awayLogo ? String(x.awayLogo) : undefined,
+              marketType: String(x.marketType || '1X2'),
+              prediction: String(x.prediction || ''),
+              exactScorePrediction: x.exactScorePrediction
+                ? String(x.exactScorePrediction)
+                : undefined,
+              halfTimePrediction: x.halfTimePrediction ? String(x.halfTimePrediction) : undefined,
+              odds: Number(x.odds || 1),
+              confidence: Number(x.confidence || 0),
+              tier: (x.tier === 'free' ? 'free' : 'vip') as 'free' | 'vip',
+              status: (
+                x.status === 'won' || x.status === 'lost' || x.status === 'cancelled'
+                  ? x.status
+                  : 'active'
+              ) as GlobalSignalHistoryItem['status'],
+              finalScore: x.finalScore ? String(x.finalScore) : undefined,
+              createdAtText:
+                Number.isFinite(rawCreated) && rawCreated > 0
+                  ? new Date(rawCreated).toLocaleDateString('fr-FR')
+                  : 'Récent',
+            },
+          };
+        })
+        .sort((a, b) => b.sortMs - a.sortMs)
+        .map((entry) => entry.item);
       setGlobalHistory(mappedGlobal);
     } catch {
       // Public history empty or index pending
@@ -1383,7 +1576,7 @@ export default function App() {
         setNewsArticles(Array.isArray(json.articles) ? json.articles : []);
         if (json.fetchedAt) setNewsFetchedAt(json.fetchedAt);
       } catch (err) {
-        setNewsError(err instanceof Error ? err.message : 'Erreur actualités');
+        setNewsError(formatFriendlyError(err, 'Erreur actualités'));
       } finally {
         setNewsLoading(false);
       }
@@ -1539,7 +1732,7 @@ export default function App() {
       } catch (err) {
         if (controller.signal.aborted || reqSeq !== feedReqSeqRef.current) return;
         if (!cached) {
-          setFeedError(err instanceof Error ? err.message : 'Erreur réseau');
+          setFeedError(formatFriendlyError(err, OFFLINE_ERROR_MESSAGE));
         }
       } finally {
         if (reqSeq === feedReqSeqRef.current) {
@@ -1999,8 +2192,12 @@ export default function App() {
   const filteredLiveOrUpcoming = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return activeFeedMatches.filter((m) => {
+      const leagueName = m.L || 'Autres compétitions';
       if (favoritesOnly && !favoriteIdSet.has(m.I)) return false;
-      if (selectedLeague && (m.L || 'Autres compétitions') !== selectedLeague) return false;
+      if (favoriteLeaguesOnly && !favoriteLeagueKeySet.has(normalizeLeagueKey(leagueName))) {
+        return false;
+      }
+      if (selectedLeague && leagueName !== selectedLeague) return false;
       if (q) {
         const hay = `${m.L ?? ''} ${m.O1 ?? ''} ${m.O2 ?? ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -2013,12 +2210,28 @@ export default function App() {
       }
       return true;
     });
-  }, [activeFeedMatches, selectedLeague, searchQuery, quickFilter, homeSubTab, favoritesOnly, favoriteIdSet]);
+  }, [
+    activeFeedMatches,
+    selectedLeague,
+    searchQuery,
+    quickFilter,
+    homeSubTab,
+    favoritesOnly,
+    favoriteIdSet,
+    favoriteLeaguesOnly,
+    favoriteLeagueKeySet,
+  ]);
 
   const matchesFinishedUiFilter = useCallback(
     (g: FinishedGameRaw) => {
       const q = searchQuery.trim().toLowerCase();
       if (favoritesOnly && !favoriteIdSet.has(g.id)) return false;
+      if (
+        favoriteLeaguesOnly &&
+        !favoriteLeagueKeySet.has(normalizeLeagueKey(g.champName || ''))
+      ) {
+        return false;
+      }
       if (q) {
         const hay = `${g.champName} ${g.opp1} ${g.opp2}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -2031,7 +2244,7 @@ export default function App() {
       }
       return true;
     },
-    [searchQuery, quickFilter, favoritesOnly, favoriteIdSet]
+    [searchQuery, quickFilter, favoritesOnly, favoriteIdSet, favoriteLeaguesOnly, favoriteLeagueKeySet]
   );
 
   const filteredFinishedGames = useMemo(
@@ -2162,9 +2375,7 @@ export default function App() {
         setFavSummaryData(json.summary);
         setFavSummaryGeneratedAt(json.generatedAt || new Date().toISOString());
       } catch (err) {
-        setFavSummaryError(
-          err instanceof Error ? err.message : 'Erreur lors du résumé IA consolidé.'
-        );
+        setFavSummaryError(formatFriendlyError(err, 'Erreur lors du résumé IA consolidé.'));
       } finally {
         setFavSummaryLoading(false);
       }
@@ -2206,22 +2417,75 @@ export default function App() {
   );
 
   const leagues = useMemo(() => {
+    const rawList = showingFinishedFeed
+      ? (finishedPayload?.data?.champs ?? []).map((c) => ({
+          id: c.id as number | undefined,
+          name: c.name,
+          count: c.gamesCount,
+        }))
+      : (() => {
+          const map = new Map<string, number>();
+          for (const m of activeFeedMatches) {
+            const name = m.L || 'Autres compétitions';
+            map.set(name, (map.get(name) ?? 0) + 1);
+          }
+          return Array.from(map.entries()).map(([name, cnt]) => ({
+            name,
+            count: cnt,
+            id: undefined as number | undefined,
+          }));
+        })();
+    return rawList.sort((a, b) => {
+      const aFav = favoriteLeagueKeySet.has(normalizeLeagueKey(a.name)) ? 1 : 0;
+      const bFav = favoriteLeagueKeySet.has(normalizeLeagueKey(b.name)) ? 1 : 0;
+      if (aFav !== bFav) return bFav - aFav;
+      return b.count - a.count;
+    });
+  }, [showingFinishedFeed, finishedPayload, activeFeedMatches, favoriteLeagueKeySet]);
+
+  const activeSelectedLeagueName = useMemo(() => {
     if (showingFinishedFeed) {
-      return (finishedPayload?.data?.champs ?? []).map((c) => ({
-        id: c.id,
-        name: c.name,
-        count: c.gamesCount,
-      }));
+      if (selectedFinishedChampId === null) return null;
+      return leagues.find((l) => l.id === selectedFinishedChampId)?.name ?? null;
     }
-    const map = new Map<string, number>();
-    for (const m of activeFeedMatches) {
-      const name = m.L || 'Autres compétitions';
-      map.set(name, (map.get(name) ?? 0) + 1);
+    return selectedLeague;
+  }, [showingFinishedFeed, selectedFinishedChampId, leagues, selectedLeague]);
+
+  const quickLeagueChips = useMemo(() => {
+    const byKey = new Map<
+      string,
+      { name: string; count: number; id: number | undefined; isFav: boolean }
+    >();
+    for (const l of leagues) {
+      const key = normalizeLeagueKey(l.name);
+      if (!byKey.has(key)) {
+        byKey.set(key, {
+          name: l.name,
+          count: l.count,
+          id: l.id,
+          isFav: favoriteLeagueKeySet.has(key),
+        });
+      }
     }
-    return Array.from(map.entries())
-      .map(([name, cnt]) => ({ name, count: cnt, id: undefined }))
-      .sort((a, b) => b.count - a.count);
-  }, [showingFinishedFeed, finishedPayload, activeFeedMatches]);
+    const pinnedChips = favoriteLeagues.map((favName) => {
+      const key = normalizeLeagueKey(favName);
+      const liveInfo = byKey.get(key);
+      return (
+        liveInfo ?? {
+          name: favName,
+          count: 0,
+          id: undefined,
+          isFav: true,
+        }
+      );
+    });
+    const pinnedKeys = new Set(pinnedChips.map((c) => normalizeLeagueKey(c.name)));
+    const topOthers = leagues
+      .filter((l) => !pinnedKeys.has(normalizeLeagueKey(l.name)))
+      .slice(0, Math.max(0, 6 - pinnedChips.length))
+      .map((l) => ({ name: l.name, count: l.count, id: l.id, isFav: false }));
+    return [...pinnedChips, ...topOthers];
+  }, [leagues, favoriteLeagues, favoriteLeagueKeySet]);
 
   const combinedHistory = useMemo(() => {
     const map = new Map<string, GlobalSignalHistoryItem>();
@@ -2601,6 +2865,21 @@ export default function App() {
     return <OnboardingCarousel onFinish={handleDismissOnboarding} />;
   }
 
+  if (!permissionsAccepted) {
+    const pushHeaders: Record<string, string> = { 'x-client-id': clientId };
+    if (effectiveAuthToken) pushHeaders['x-auth-token'] = effectiveAuthToken;
+    if (phoneAdminToken) pushHeaders['x-admin-token'] = phoneAdminToken;
+    if (vipToken) pushHeaders['x-vip-token'] = vipToken;
+    if (phoneToken) pushHeaders['x-phone-token'] = phoneToken;
+    if (accountPhone) pushHeaders['x-phone-account'] = accountPhone;
+    return (
+      <PermissionsTermsGate
+        apiHeaders={pushHeaders}
+        onAccepted={handleAcceptPermissionsTerms}
+      />
+    );
+  }
+
   if (!phoneUser) {
     return (
       <PhoneAccountGate
@@ -2870,33 +3149,68 @@ export default function App() {
                     </select>
                   )}
 
-                  <select
-                    aria-label="Filtrer par ligue"
-                    value={
-                      showingFinishedFeed
-                        ? String(selectedFinishedChampId ?? '')
-                        : selectedLeague ?? ''
-                    }
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (showingFinishedFeed) {
-                        setSelectedFinishedChampId(val ? Number(val) : null);
-                      } else {
-                        setSelectedLeague(val || null);
+                  <div className="inline-flex items-center gap-1.5">
+                    <select
+                      aria-label="Filtrer par ligue"
+                      value={
+                        showingFinishedFeed
+                          ? String(selectedFinishedChampId ?? '')
+                          : selectedLeague ?? ''
                       }
-                    }}
-                    className="max-w-[200px] px-3 py-2 text-xs font-medium rounded-xl bg-white dark:bg-[#0B172E] border border-blue-100 dark:border-blue-500/20 text-slate-700 dark:text-slate-200"
-                  >
-                    <option value="">Toutes les ligues ({leagues.length})</option>
-                    {leagues.map((l, lIdx) => (
-                      <option
-                        key={`${l.id ?? l.name}-${lIdx}`}
-                        value={showingFinishedFeed ? String(l.id ?? '') : l.name}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setFavoriteLeaguesOnly(false);
+                        if (showingFinishedFeed) {
+                          setSelectedFinishedChampId(val ? Number(val) : null);
+                        } else {
+                          setSelectedLeague(val || null);
+                        }
+                      }}
+                      className="max-w-[200px] px-3 py-2 text-xs font-medium rounded-xl bg-white dark:bg-[#0B172E] border border-blue-100 dark:border-blue-500/20 text-slate-700 dark:text-slate-200"
+                    >
+                      <option value="">Toutes les ligues ({leagues.length})</option>
+                      {leagues.map((l, lIdx) => (
+                        <option
+                          key={`${l.id ?? l.name}-${lIdx}`}
+                          value={showingFinishedFeed ? String(l.id ?? '') : l.name}
+                        >
+                          {favoriteLeagueKeySet.has(normalizeLeagueKey(l.name)) ? '★ ' : ''}
+                          {l.name} ({l.count})
+                        </option>
+                      ))}
+                    </select>
+
+                    {activeSelectedLeagueName && (
+                      <button
+                        type="button"
+                        onClick={() => toggleFavoriteLeague(activeSelectedLeagueName)}
+                        aria-label={
+                          favoriteLeagueKeySet.has(normalizeLeagueKey(activeSelectedLeagueName))
+                            ? `Retirer ${activeSelectedLeagueName} des championnats favoris`
+                            : `Ajouter ${activeSelectedLeagueName} aux championnats favoris`
+                        }
+                        title={
+                          favoriteLeagueKeySet.has(normalizeLeagueKey(activeSelectedLeagueName))
+                            ? 'Retirer des championnats favoris'
+                            : 'Épingler ce championnat en favori'
+                        }
+                        className={`p-2 rounded-xl border transition-colors shrink-0 ${
+                          favoriteLeagueKeySet.has(normalizeLeagueKey(activeSelectedLeagueName))
+                            ? 'bg-amber-500 text-white border-amber-500'
+                            : 'bg-white dark:bg-[#0B172E] border-blue-100 dark:border-blue-500/20 text-amber-500 hover:border-amber-400'
+                        }`}
                       >
-                        {l.name} ({l.count})
-                      </option>
-                    ))}
-                  </select>
+                        <Star
+                          className={`w-3.5 h-3.5 ${
+                            favoriteLeagueKeySet.has(normalizeLeagueKey(activeSelectedLeagueName))
+                              ? 'fill-white text-white'
+                              : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    )}
+                  </div>
 
                   {!showingFinishedFeed && (
                     <div className="inline-flex items-center p-0.5 bg-white dark:bg-[#0B172E] border border-blue-100 dark:border-blue-500/20 rounded-xl">
@@ -3091,6 +3405,121 @@ export default function App() {
                       className="px-2.5 py-1.5 text-xs font-mono rounded-xl bg-[#F4F8FF] dark:bg-[#071124] border border-blue-200 dark:border-blue-500/25 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-600"
                     />
                   </div>
+                </div>
+              )}
+
+              {/* Quick Filter Strip: Championnats favoris */}
+              {quickLeagueChips.length > 0 && (
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFavoriteLeaguesOnly(false);
+                      setSelectedLeague(null);
+                      setSelectedFinishedChampId(null);
+                    }}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-xl border whitespace-nowrap shrink-0 transition-colors ${
+                      !favoriteLeaguesOnly && !activeSelectedLeagueName
+                        ? 'bg-blue-600 dark:bg-blue-500 text-white border-blue-600 dark:border-blue-500'
+                        : 'bg-white dark:bg-[#0B172E] border-blue-100 dark:border-blue-500/20 text-slate-700 dark:text-slate-300 hover:border-blue-500/45'
+                    }`}
+                  >
+                    Tous
+                  </button>
+
+                  {favoriteLeagues.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedLeague(null);
+                        setSelectedFinishedChampId(null);
+                        setFavoriteLeaguesOnly((prev) => !prev);
+                      }}
+                      aria-pressed={favoriteLeaguesOnly}
+                      className={`px-3 py-1.5 text-xs font-bold rounded-xl border whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors ${
+                        favoriteLeaguesOnly
+                          ? 'bg-amber-500 text-white border-amber-500'
+                          : 'bg-amber-50 dark:bg-amber-500/10 border-amber-300/70 dark:border-amber-500/30 text-amber-700 dark:text-amber-300 hover:border-amber-400'
+                      }`}
+                    >
+                      <Star
+                        className={`w-3 h-3 shrink-0 ${
+                          favoriteLeaguesOnly ? 'fill-white text-white' : 'fill-amber-400 text-amber-500'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>Championnats favoris ({favoriteLeagues.length})</span>
+                    </button>
+                  )}
+
+                  {quickLeagueChips.map((chip) => {
+                    const chipKey = normalizeLeagueKey(chip.name);
+                    const isActive =
+                      !favoriteLeaguesOnly &&
+                      activeSelectedLeagueName !== null &&
+                      normalizeLeagueKey(activeSelectedLeagueName) === chipKey;
+                    return (
+                      <div
+                        key={chipKey}
+                        className={`inline-flex items-center rounded-xl border shrink-0 overflow-hidden transition-colors ${
+                          isActive
+                            ? 'bg-blue-600 dark:bg-blue-500 text-white border-blue-600 dark:border-blue-500'
+                            : chip.isFav
+                              ? 'bg-amber-50/70 dark:bg-[#0F1B33] border-amber-300/70 dark:border-amber-500/30 text-slate-800 dark:text-slate-100'
+                              : 'bg-white dark:bg-[#0B172E] border-blue-100 dark:border-blue-500/20 text-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFavoriteLeaguesOnly(false);
+                            if (isActive) {
+                              setSelectedLeague(null);
+                              setSelectedFinishedChampId(null);
+                            } else if (showingFinishedFeed) {
+                              setSelectedFinishedChampId(chip.id ?? null);
+                            } else {
+                              setSelectedLeague(chip.name);
+                            }
+                          }}
+                          className="pl-2.5 pr-1.5 py-1.5 text-xs font-medium whitespace-nowrap inline-flex items-center gap-1.5"
+                        >
+                          <span className="max-w-[160px] truncate">{chip.name}</span>
+                          {chip.count > 0 && (
+                            <span
+                              className={`font-mono text-[10px] tabular-nums ${
+                                isActive ? 'text-white/85' : 'text-slate-400 dark:text-slate-400'
+                              }`}
+                            >
+                              {chip.count}
+                            </span>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleFavoriteLeague(chip.name)}
+                          aria-label={
+                            chip.isFav
+                              ? `Retirer ${chip.name} des favoris`
+                              : `Ajouter ${chip.name} aux favoris`
+                          }
+                          title={chip.isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+                          className={`pr-2 pl-1 py-1.5 transition-colors ${
+                            isActive
+                              ? 'text-white/90 hover:text-white'
+                              : chip.isFav
+                                ? 'text-amber-500 hover:text-amber-600'
+                                : 'text-slate-400 hover:text-amber-500'
+                          }`}
+                        >
+                          <Star
+                            className={`w-3 h-3 ${chip.isFav ? 'fill-current' : ''}`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -3312,6 +3741,10 @@ export default function App() {
             onReloadElite={() => void fetchVipEliteDaily(false)}
             onReloadHistory={(forceFresh) => void fetchVipHistory(Boolean(forceFresh))}
             onUnlockVipScroll={() => setActiveTab('plans')}
+            freeData={freeDailyData}
+            freeLoading={freeDailyLoading}
+            onReloadFree={(forceFresh) => void fetchFreeDailyPicks(Boolean(forceFresh))}
+            onOpenFreePick={(pick) => handleOpenFreePick(pick)}
           />
         )}
 
