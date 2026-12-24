@@ -1406,9 +1406,7 @@ export default function App() {
           }
         }
 
-        if (serverItems.length > 0 || fsItems.length > 0 || (apiRes && apiRes.ok)) {
-          setVipHistoryData(mergeVipHistoryResponses(serverItems, fsItems, isVipFlag));
-        }
+        setVipHistoryData(mergeVipHistoryResponses(serverItems, fsItems, isVipFlag));
 
         if (
           firestoreRes &&

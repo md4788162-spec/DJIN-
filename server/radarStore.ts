@@ -611,6 +611,33 @@ const DEFAULT_STORE: ServerStoreData = {
 
 let memoryStore: ServerStoreData | null = null;
 
+function seedVipHistoryArchiveIfNeeded(store: ServerStoreData): void {
+  if (Object.keys(store.vipHistoryEntries).length > 0) return;
+  try {
+    const candidates = [
+      path.join(PROJECT_ROOT, 'src', 'data', 'vipHistoryArchive.json'),
+      path.join(process.cwd(), 'src', 'data', 'vipHistoryArchive.json'),
+    ];
+    const archivePath = candidates.find((p) => fs.existsSync(p));
+    if (!archivePath) return;
+    const raw = fs.readFileSync(archivePath, 'utf-8');
+    const items = JSON.parse(raw) as VipHistoryRecord[];
+    if (!Array.isArray(items)) return;
+    const clearedAtMs = store.vipHistoryClearedAt ? Date.parse(store.vipHistoryClearedAt) : 0;
+    for (const item of items) {
+      if (!item || !item.id) continue;
+      if (item.status !== 'won' && item.status !== 'lost' && item.status !== 'cancelled') continue;
+      if (clearedAtMs > 0) {
+        const pubMs = item.publishedAt ? Date.parse(item.publishedAt) : 0;
+        if (pubMs > 0 && pubMs <= clearedAtMs) continue;
+      }
+      store.vipHistoryEntries[item.id] = item;
+    }
+  } catch {
+    // Ignore missing/invalid archive file
+  }
+}
+
 function loadStore(): ServerStoreData {
   if (memoryStore) return memoryStore;
   try {
@@ -644,12 +671,14 @@ function loadStore(): ServerStoreData {
         pushLastResultsKey:
           typeof parsed.pushLastResultsKey === 'string' ? parsed.pushLastResultsKey : null,
       };
+      seedVipHistoryArchiveIfNeeded(memoryStore);
       return memoryStore;
     }
   } catch {
     // Fallback to clean store if disk read fails
   }
   memoryStore = structuredClone(DEFAULT_STORE);
+  seedVipHistoryArchiveIfNeeded(memoryStore);
   return memoryStore;
 }
 

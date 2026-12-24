@@ -1,4 +1,5 @@
 import firebaseConfig from '../../firebase-applet-config.json';
+import vipHistoryArchiveRaw from '../data/vipHistoryArchive.json';
 import {
   isTransientFirestoreOfflineError,
 } from '../firebase';
@@ -339,13 +340,19 @@ export async function syncFinishedVipHistoryToFirestore(params: {
   return syncedTotal;
 }
 
+const ARCHIVE_FINISHED_ENTRIES: VipHistoryEntry[] = Array.isArray(vipHistoryArchiveRaw)
+  ? (vipHistoryArchiveRaw as VipHistoryEntry[]).filter((item) =>
+      VALID_FINISHED_STATUSES.has(item.status)
+    )
+  : [];
+
 export function mergeVipHistoryResponses(
   serverItems: VipHistoryEntry[],
   firestoreItems: VipHistoryEntry[],
   isVip: boolean
 ): VipHistoryApiResponse {
   const byKey = new Map<string, VipHistoryEntry>();
-  for (const item of [...serverItems, ...firestoreItems]) {
+  for (const item of [...serverItems, ...firestoreItems, ...ARCHIVE_FINISHED_ENTRIES]) {
     if (!VALID_FINISHED_STATUSES.has(item.status)) continue;
     const key = `${item.dateKey}:${item.category}:${item.matchId}`;
     if (!byKey.has(key)) {
