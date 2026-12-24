@@ -8,6 +8,7 @@ import {
   applyAutoSignalUpdates,
   applyVipHistorySettlements,
   addAdminVipCode,
+  authenticateOrRegisterEmailUser,
   authenticateOrRegisterPhoneUser,
   checkFirestoreVipEntitlement,
   checkVipStatus,
@@ -20,6 +21,7 @@ import {
   extractRawAuthToken,
   FREE_SIGNAL_WINDOW_MS,
   FREE_WINDOW_MS,
+  getAdminEmailAuthStatus,
   getFreeCouponQuota,
   getFreeDailyPicks,
   deleteGeneratedCoupon,
@@ -58,6 +60,7 @@ import {
   toggleAdminVipCode,
   upsertPushSubscription,
   verifyAdminPhoneToken,
+  verifyEmailToken,
   verifyFirebaseIdToken,
   verifyPhoneToken,
   VIP_SIGNAL_WINDOW_MS,
@@ -1611,7 +1614,18 @@ async function resolveAdminFromReq(req: express.Request): Promise<VerifiedFireba
   if (verifiedPhone?.isAdmin) {
     return {
       uid: 'phone-admin-22396158059',
-      email: 'djinvektor@gmail.com',
+      email: 'djinphassa7@gmail.com',
+      emailVerified: true,
+      isAdmin: true,
+    };
+  }
+
+  const rawEmailToken = extractRawAuthToken(req.headers['x-email-token']);
+  const verifiedEmail = verifyEmailToken(rawEmailToken);
+  if (verifiedEmail?.isAdmin) {
+    return {
+      uid: `email-admin-${verifiedEmail.email}`,
+      email: verifiedEmail.email,
       emailVerified: true,
       isAdmin: true,
     };
@@ -1635,16 +1649,26 @@ async function resolveRequestContext(req: express.Request) {
   const vipToken = String(req.headers['x-vip-token'] ?? req.body?.vipToken ?? '');
   const rawPhoneToken = extractRawAuthToken(req.headers['x-phone-token']);
   const verifiedPhone = verifyPhoneToken(rawPhoneToken);
+  const rawEmailToken = extractRawAuthToken(req.headers['x-email-token']);
+  const verifiedEmail = verifyEmailToken(rawEmailToken);
   const phoneKey = verifiedPhone?.phoneKey ?? null;
   const accountPhone = phoneKey ? phoneKey.replace(':', ' ') : null;
-  const subjectId = resolveSubjectId(firebaseUser, clientId, phoneKey);
-  const isAdmin = Boolean(firebaseUser?.isAdmin || adminUser?.isAdmin || verifiedPhone?.isAdmin);
+  const subjectId = verifiedEmail
+    ? `email:${verifiedEmail.email}`
+    : resolveSubjectId(firebaseUser, clientId, phoneKey);
+  const isAdmin = Boolean(
+    firebaseUser?.isAdmin ||
+      adminUser?.isAdmin ||
+      verifiedPhone?.isAdmin ||
+      verifiedEmail?.isAdmin
+  );
   const adminTokenInvalid = Boolean(rawAdminHeader && !adminFromHeader?.isAdmin);
   const authExpired = Boolean(
     !isAdmin &&
       ((rawToken && !firebaseUser && !adminUser) ||
         adminTokenInvalid ||
-        (rawPhoneToken && !verifiedPhone))
+        (rawPhoneToken && !verifiedPhone) ||
+        (rawEmailToken && !verifiedEmail))
   );
   let vip = checkVipStatus(subjectId, vipToken, phoneKey);
   if (!vip.isVip && !isAdmin && firebaseUser && rawToken && !rawToken.startsWith('admphone.')) {
@@ -2854,6 +2878,52 @@ export function createApiApp(): express.Express {
       adminToken: authRes.adminToken,
       phoneToken: authRes.phoneToken,
       phoneKey: authRes.phoneKey,
+      vipToken: authRes.vipToken,
+      expiresAtMs: authRes.expiresAtMs,
+    });
+  });
+
+  // Email admin bootstrap status (never returns any secrets)
+  app.get('/api/auth/admin-email-status', (_req, res) => {
+    res.json(getAdminEmailAuthStatus());
+  });
+
+  // Email & Password account register / login (scrypt hashed on server)
+  app.post('/api/auth/email-session', (req, res) => {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const firstName = typeof req.body?.firstName === 'string' ? req.body.firstName.trim() : '';
+    const lastName = typeof req.body?.lastName === 'string' ? req.body.lastName.trim() : '';
+    const countryCode = typeof req.body?.countryCode === 'string' ? req.body.countryCode.trim() : '+223';
+    const rawMode = typeof req.body?.mode === 'string' ? req.body.mode.trim() : 'auto';
+    const mode = rawMode === 'register' || rawMode === 'login' ? rawMode : 'auto';
+    const accepted18 = req.body?.accepted18 === undefined ? true : Boolean(req.body.accepted18);
+
+    const authRes = authenticateOrRegisterEmailUser({
+      email,
+      password,
+      firstName,
+      lastName,
+      countryCode,
+      mode,
+      accepted18,
+    });
+    if (!authRes.ok) {
+      res.status(authRes.status).json({ error: authRes.error || 'Identifiants invalides.' });
+      return;
+    }
+
+    res.json({
+      ok: true,
+      isNewAccount: Boolean(authRes.isNewAccount),
+      isAdmin: Boolean(authRes.isAdmin),
+      isVip: Boolean(authRes.isVip),
+      email: authRes.email,
+      firstName: authRes.firstName,
+      lastName: authRes.lastName,
+      countryCode: authRes.countryCode,
+      adminToken: authRes.adminToken,
+      emailToken: authRes.emailToken,
       vipToken: authRes.vipToken,
       expiresAtMs: authRes.expiresAtMs,
     });

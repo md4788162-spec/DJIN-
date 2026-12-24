@@ -247,92 +247,96 @@ export async function syncFinishedVipHistoryToFirestore(params: {
   if (!adminUid || !/^[a-zA-Z0-9_-]{1,128}$/.test(adminUid)) return 0;
   if (!idToken || idToken.startsWith('admphone.')) return 0;
 
-  const missing = entries
+  const allMissing = entries
     .filter((entry) => VALID_FINISHED_STATUSES.has(entry.status))
     .map((entry) => ({ entry, docId: sanitizeVipHistoryDocId(entry.id) }))
     .filter(({ docId, entry }) => {
       if (existingDocIds.has(docId)) return false;
       return isSafeDateKey(entry.dateKey);
-    })
-    .slice(0, 40);
+    });
 
-  if (missing.length === 0) return 0;
+  if (allMissing.length === 0) return 0;
 
   const docRoot = `projects/${encodeURIComponent(PROJECT_ID)}/databases/${encodeURIComponent(DATABASE_ID)}/documents`;
   const commitUrl = `${getFirestoreRestBase()}:commit`;
 
-  const writes = missing.map(({ entry, docId }) => {
-    const category: VipHistoryCategory = VALID_CATEGORIES.has(entry.category)
-      ? entry.category
-      : 'elite';
-    const odds = Number.isFinite(entry.odds) ? Math.max(1, Math.min(1000, entry.odds)) : 1;
-    const confidence = Number.isFinite(entry.confidence)
-      ? Math.max(0, Math.min(100, entry.confidence))
-      : 0;
-    const payload: Record<string, unknown> = {
-      id: docId,
-      dateKey: entry.dateKey,
-      matchId: Number(entry.matchId || 0),
-      sportId: Number(entry.sportId || 1),
-      category,
-      categoryLabel: clampStr(entry.categoryLabel, 60) || 'VIP Élite',
-      league: clampStr(entry.league, 160) || 'Compétition',
-      homeTeam: clampStr(entry.homeTeam, 120) || 'Équipe 1',
-      awayTeam: clampStr(entry.awayTeam, 120) || 'Équipe 2',
-      marketCategory: clampStr(entry.marketCategory, 100) || 'Marché',
-      selection: clampStr(entry.selection, 160) || '—',
-      odds,
-      confidence,
-      status: entry.status,
-      finalScore: clampStr(entry.finalScore, 60),
-      publishedAt: clampStr(entry.publishedAt, 60) || new Date().toISOString(),
-      settledAt: clampStr(entry.settledAt, 60) || new Date().toISOString(),
-      createdBy: adminUid,
-    };
-    if (entry.homeLogo) payload.homeLogo = clampStr(entry.homeLogo, 300);
-    if (entry.awayLogo) payload.awayLogo = clampStr(entry.awayLogo, 300);
-    if (typeof entry.kickoffUnix === 'number' && Number.isFinite(entry.kickoffUnix)) {
-      payload.kickoffUnix = entry.kickoffUnix;
-    }
-    if (entry.secondarySelection) {
-      payload.secondarySelection = clampStr(entry.secondarySelection, 80);
-    }
-    if (entry.halfTimeScore) {
-      payload.halfTimeScore = clampStr(entry.halfTimeScore, 40);
-    }
+  let syncedTotal = 0;
+  for (let i = 0; i < allMissing.length; i += 40) {
+    const batch = allMissing.slice(i, i + 40);
+    const writes = batch.map(({ entry, docId }) => {
+      const category: VipHistoryCategory = VALID_CATEGORIES.has(entry.category)
+        ? entry.category
+        : 'elite';
+      const odds = Number.isFinite(entry.odds) ? Math.max(1, Math.min(1000, entry.odds)) : 1;
+      const confidence = Number.isFinite(entry.confidence)
+        ? Math.max(0, Math.min(100, entry.confidence))
+        : 0;
+      const payload: Record<string, unknown> = {
+        id: docId,
+        dateKey: entry.dateKey,
+        matchId: Number(entry.matchId || 0),
+        sportId: Number(entry.sportId || 1),
+        category,
+        categoryLabel: clampStr(entry.categoryLabel, 60) || 'VIP Élite',
+        league: clampStr(entry.league, 160) || 'Compétition',
+        homeTeam: clampStr(entry.homeTeam, 120) || 'Équipe 1',
+        awayTeam: clampStr(entry.awayTeam, 120) || 'Équipe 2',
+        marketCategory: clampStr(entry.marketCategory, 100) || 'Marché',
+        selection: clampStr(entry.selection, 160) || '—',
+        odds,
+        confidence,
+        status: entry.status,
+        finalScore: clampStr(entry.finalScore, 60),
+        publishedAt: clampStr(entry.publishedAt, 60) || new Date().toISOString(),
+        settledAt: clampStr(entry.settledAt, 60) || new Date().toISOString(),
+        createdBy: adminUid,
+      };
+      if (entry.homeLogo) payload.homeLogo = clampStr(entry.homeLogo, 300);
+      if (entry.awayLogo) payload.awayLogo = clampStr(entry.awayLogo, 300);
+      if (typeof entry.kickoffUnix === 'number' && Number.isFinite(entry.kickoffUnix)) {
+        payload.kickoffUnix = entry.kickoffUnix;
+      }
+      if (entry.secondarySelection) {
+        payload.secondarySelection = clampStr(entry.secondarySelection, 80);
+      }
+      if (entry.halfTimeScore) {
+        payload.halfTimeScore = clampStr(entry.halfTimeScore, 40);
+      }
 
-    const docName = `${docRoot}/vipHistory/${encodeURIComponent(docId)}`;
-    return {
-      update: {
-        name: docName,
-        fields: toRestFields(payload),
-      },
-      updateTransforms: [
-        { fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' },
-        { fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' },
-      ],
-      currentDocument: { exists: false },
-    };
-  });
-
-  try {
-    const res = await fetch(commitUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${idToken}`,
-      },
-      body: JSON.stringify({ writes }),
-      signal: AbortSignal.timeout(8000),
+      const docName = `${docRoot}/vipHistory/${encodeURIComponent(docId)}`;
+      return {
+        update: {
+          name: docName,
+          fields: toRestFields(payload),
+        },
+        updateTransforms: [
+          { fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' },
+          { fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' },
+        ],
+        currentDocument: { exists: false },
+      };
     });
-    if (!res.ok) return 0;
-    for (const { docId } of missing) {
-      existingDocIds.add(docId);
+
+    try {
+      const res = await fetch(commitUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({ writes }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) break;
+      for (const { docId } of batch) {
+        existingDocIds.add(docId);
+      }
+      syncedTotal += batch.length;
+    } catch {
+      break;
     }
-    return missing.length;
-  } catch {
-    return 0;
   }
+  return syncedTotal;
 }
 
 export function mergeVipHistoryResponses(

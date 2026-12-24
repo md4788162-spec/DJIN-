@@ -34,6 +34,13 @@ import type {
 
 interface SettingsAdminViewProps {
   phoneUser: { countryCode: string; phone: string; isAdmin: boolean } | null;
+  emailUser?: {
+    email: string;
+    firstName: string;
+    lastName: string;
+    countryCode: string;
+    isAdmin: boolean;
+  } | null;
   onPhoneLogin: (
     countryCode: string,
     phone: string,
@@ -93,8 +100,10 @@ export { COUNTRIES_LIST };
 
 export function SettingsAdminView({
   phoneUser,
+  emailUser = null,
   onPhoneLogin,
   onPhoneLogout,
+  user,
   authToken,
   adminToken,
   phoneToken,
@@ -450,15 +459,50 @@ export function SettingsAdminView({
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-[11px] font-mono tracking-wider text-blue-600 dark:text-sky-400 uppercase">
-              {t.phoneAccountLabel}
+              {emailUser || user ? 'Compte connecté' : t.phoneAccountLabel}
             </div>
             <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
-              {phoneUser ? 'Compte WhatsApp Connecté' : 'Créer un compte ou se connecter'}
+              {emailUser || user
+                ? 'Compte Google / E-mail'
+                : phoneUser
+                  ? 'Compte WhatsApp Connecté'
+                  : 'Créer un compte ou se connecter'}
             </h2>
           </div>
         </div>
 
-        {phoneUser ? (
+        {emailUser || user ? (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-12 h-12 rounded-2xl bg-blue-500/15 border border-blue-500/35 flex items-center justify-center font-mono font-bold text-blue-700 dark:text-sky-400 text-sm shrink-0">
+                {(emailUser?.firstName || user?.displayName || emailUser?.email || user?.email || 'U')
+                  .slice(0, 1)
+                  .toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 truncate">
+                  {emailUser?.firstName || emailUser?.lastName
+                    ? `${emailUser.firstName} ${emailUser.lastName}`.trim()
+                    : user?.displayName || emailUser?.email || user?.email}
+                </div>
+                <div className="font-mono text-xs text-slate-600 dark:text-slate-300 truncate">
+                  {emailUser?.email || user?.email}
+                </div>
+                <div className="text-xs text-blue-600 dark:text-sky-400 font-medium">
+                  Connecté{isAdmin ? ' · Administrateur' : ''}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onPhoneLogout}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl border border-blue-200 dark:border-blue-500/25 text-slate-700 dark:text-slate-200 hover:border-red-400 hover:text-red-500 transition-colors shrink-0"
+            >
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+              <span>{t.disconnectPhone}</span>
+            </button>
+          </div>
+        ) : phoneUser ? (
           <div className="space-y-3 pt-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -824,7 +868,7 @@ export function SettingsAdminView({
               </h2>
             </div>
             <span className="text-xs font-mono tabular-nums text-blue-600 dark:text-sky-400">
-              {phoneUser ? `${phoneUser.countryCode} ${phoneUser.phone}` : 'Administrateur'}
+              {emailUser?.email || user?.email || (phoneUser ? `${phoneUser.countryCode} ${phoneUser.phone}` : 'Administrateur')}
             </span>
           </div>
 

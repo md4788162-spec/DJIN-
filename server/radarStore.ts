@@ -374,6 +374,7 @@ export interface ServerStoreData {
   couponDailyQuotas: Record<string, CouponDailyQuotaRecord>;
   generatedCoupons: Record<string, GeneratedCouponRecord[]>;
   phoneAccounts: Record<string, PhoneAccountRecord>;
+  emailAccounts?: Record<string, EmailAccountRecord>;
   vipDailyPacks: Record<string, VipDailyPackRecord>;
   vipHistoryEntries: Record<string, VipHistoryRecord>;
   freeDailyPicks: Record<string, FreeDailyPicksRecord>;
@@ -384,6 +385,18 @@ export interface ServerStoreData {
   pushSubscriptions?: Record<string, PushSubscriptionRecord>;
   pushLastDailyDateKey?: string | null;
   pushLastResultsKey?: string | null;
+}
+
+export interface EmailAccountRecord {
+  email: string;
+  firstName: string;
+  lastName: string;
+  countryCode: string;
+  passwordHash: string;
+  isAdmin: boolean;
+  accepted18: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface VapidKeysRecord {
@@ -583,6 +596,7 @@ const DEFAULT_STORE: ServerStoreData = {
   couponDailyQuotas: {},
   generatedCoupons: {},
   phoneAccounts: {},
+  emailAccounts: {},
   vipDailyPacks: {},
   vipHistoryEntries: {},
   freeDailyPicks: {},
@@ -616,6 +630,7 @@ function loadStore(): ServerStoreData {
         couponDailyQuotas: parsed.couponDailyQuotas ?? {},
         generatedCoupons: parsed.generatedCoupons ?? {},
         phoneAccounts: parsed.phoneAccounts ?? {},
+        emailAccounts: parsed.emailAccounts ?? {},
         vipDailyPacks: parsed.vipDailyPacks ?? {},
         vipHistoryEntries: parsed.vipHistoryEntries ?? {},
         freeDailyPicks: parsed.freeDailyPicks ?? {},
@@ -969,13 +984,309 @@ export function verifyAdminPhoneToken(token?: string | null): VerifiedFirebaseUs
     }
     return {
       uid: decoded.uid,
-      email: decoded.email ?? 'djinvektor@gmail.com',
+      email: decoded.email ?? 'djinphassa7@gmail.com',
       emailVerified: true,
       isAdmin: true,
     };
   } catch {
     return null;
   }
+}
+
+export type EmailAuthMode = 'register' | 'login' | 'auto';
+
+function getConfiguredAdminEmail(): string {
+  return (process.env.ADMIN_EMAIL || 'djinphassa7@gmail.com').trim().toLowerCase();
+}
+
+function hashPasswordScrypt(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyPasswordScrypt(password: string, stored: string): boolean {
+  const parts = stored.split(':');
+  if (parts.length !== 2) return false;
+  const [salt, expectedHex] = parts;
+  if (!salt || !expectedHex) return false;
+  try {
+    const derived = crypto.scryptSync(password, salt, 64);
+    const expected = Buffer.from(expectedHex, 'hex');
+    if (derived.length !== expected.length) return false;
+    return crypto.timingSafeEqual(derived, expected);
+  } catch {
+    return false;
+  }
+}
+
+function timingSafePasswordEquals(candidate: string, expected: string): boolean {
+  const candDigest = crypto.createHash('sha256').update(candidate, 'utf-8').digest();
+  const expDigest = crypto.createHash('sha256').update(expected, 'utf-8').digest();
+  return crypto.timingSafeEqual(candDigest, expDigest);
+}
+
+export function signEmailToken(email: string, isAdmin = false): string {
+  const exp = Date.now() + 30 * 24 * 60 * 60 * 1000;
+  const payload = Buffer.from(
+    JSON.stringify({ email: email.toLowerCase(), isAdmin, exp }),
+    'utf-8'
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', getSigningSecret()).update(payload).digest('base64url');
+  return `emuser.${payload}.${sig}`;
+}
+
+export function verifyEmailToken(token?: string | null): { email: string; isAdmin: boolean } | null {
+  if (!token || typeof token !== 'string' || !token.startsWith('emuser.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [, payload, sig] = parts;
+  if (!payload || !sig) return null;
+  const expectedSig = crypto.createHmac('sha256', getSigningSecret()).update(payload).digest('base64url');
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+  try {
+    const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf-8')) as {
+      email?: string;
+      isAdmin?: boolean;
+      exp?: number;
+    };
+    if (!decoded.email || typeof decoded.exp !== 'number' || decoded.exp <= Date.now()) {
+      return null;
+    }
+    const cleanEmail = decoded.email.trim().toLowerCase();
+    return {
+      email: cleanEmail,
+      isAdmin: Boolean(decoded.isAdmin || ADMIN_EMAILS.has(cleanEmail) || cleanEmail === getConfiguredAdminEmail()),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function getAdminEmailAuthStatus(): { adminEmail: string; hasPasswordConfigured: boolean } {
+  const adminEmail = getConfiguredAdminEmail();
+  const envConfigured = Boolean((process.env.ADMIN_PASSWORD || '').trim());
+  const store = loadStore();
+  const claimedInStore = Boolean(store.emailAccounts?.[adminEmail]?.passwordHash);
+  return {
+    adminEmail,
+    hasPasswordConfigured: envConfigured || claimedInStore,
+  };
+}
+
+function issueAdminEmailTokens(email: string): {
+  adminToken: string;
+  vipToken: string;
+  emailToken: string;
+  expiresAtMs: number;
+} {
+  const expiresAtMs = Date.now() + 30 * 24 * 60 * 60 * 1000;
+  const emailHashId = crypto.createHash('sha256').update(email).digest('hex').slice(0, 12);
+  const adminUid = `email-admin-${emailHashId}`;
+  const subjectId = `email:${email}`;
+  const payload = Buffer.from(
+    JSON.stringify({ uid: adminUid, email, exp: expiresAtMs, role: 'admin' }),
+    'utf-8'
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', getSigningSecret()).update(payload).digest('base64url');
+  const adminToken = `admphone.${payload}.${sig}`;
+  const vipToken = signVipToken(subjectId, expiresAtMs);
+  grantVipToSubject(subjectId, 'admin', 30, 'ADMIN-EMAIL');
+  grantVipToSubject(`uid:${adminUid}`, 'admin', 30, 'ADMIN-EMAIL');
+  return {
+    adminToken,
+    vipToken,
+    emailToken: signEmailToken(email, true),
+    expiresAtMs,
+  };
+}
+
+export function authenticateOrRegisterEmailUser(params: {
+  email: string;
+  password: string;
+  firstName?: string;
+  lastName?: string;
+  countryCode?: string;
+  mode?: EmailAuthMode;
+  accepted18?: boolean;
+}): {
+  ok: boolean;
+  status: number;
+  error?: string;
+  isNewAccount?: boolean;
+  isAdmin?: boolean;
+  isVip?: boolean;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  countryCode?: string;
+  adminToken?: string;
+  emailToken?: string;
+  vipToken?: string;
+  expiresAtMs?: number;
+} {
+  const cleanEmail = String(params.email || '').trim().toLowerCase();
+  const password = String(params.password || '');
+  const mode: EmailAuthMode =
+    params.mode === 'register' || params.mode === 'login' ? params.mode : 'auto';
+  const accepted18 = params.accepted18 === undefined ? true : Boolean(params.accepted18);
+  const firstName = String(params.firstName || '').trim().slice(0, 60);
+  const lastName = String(params.lastName || '').trim().slice(0, 60);
+  const countryCode = String(params.countryCode || '+223').trim().slice(0, 8) || '+223';
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 160) {
+    return { ok: false, status: 400, error: 'Veuillez saisir une adresse e-mail valide.' };
+  }
+  if (password.length < 6 || password.length > 128) {
+    return { ok: false, status: 400, error: 'Le mot de passe doit contenir au moins 6 caractères.' };
+  }
+  if (!accepted18) {
+    return { ok: false, status: 400, error: 'Vous devez accepter les conditions et confirmer +18 ans.' };
+  }
+
+  const configuredAdminEmail = getConfiguredAdminEmail();
+  const isAdminEmailAddr = ADMIN_EMAILS.has(cleanEmail) || cleanEmail === configuredAdminEmail;
+  const envAdminPass = (process.env.ADMIN_PASSWORD || '').trim();
+  const store = loadStore();
+  if (!store.emailAccounts) {
+    store.emailAccounts = {};
+  }
+  const existing = store.emailAccounts[cleanEmail];
+  const nowIso = new Date().toISOString();
+
+  // If ADMIN_PASSWORD env var is set, it always governs the configured admin email
+  if (cleanEmail === configuredAdminEmail && envAdminPass) {
+    if (mode === 'register') {
+      return {
+        ok: false,
+        status: 409,
+        error: 'Ce compte administrateur est déjà configuré. Utilisez « Se connecter ».',
+      };
+    }
+    if (!timingSafePasswordEquals(password, envAdminPass)) {
+      return { ok: false, status: 401, error: 'E-mail ou mot de passe incorrect.' };
+    }
+    const tokens = issueAdminEmailTokens(cleanEmail);
+    return {
+      ok: true,
+      status: 200,
+      isNewAccount: false,
+      isAdmin: true,
+      isVip: true,
+      email: cleanEmail,
+      firstName: existing?.firstName || firstName || 'Moustapha',
+      lastName: existing?.lastName || lastName || 'Diarra',
+      countryCode: existing?.countryCode || countryCode,
+      ...tokens,
+    };
+  }
+
+  if (existing) {
+    if (mode === 'register') {
+      return {
+        ok: false,
+        status: 409,
+        error: 'Cette adresse e-mail possède déjà un compte. Utilisez « Se connecter ».',
+      };
+    }
+    if (!verifyPasswordScrypt(password, existing.passwordHash)) {
+      return { ok: false, status: 401, error: 'E-mail ou mot de passe incorrect.' };
+    }
+    existing.updatedAt = nowIso;
+    saveStore(store);
+
+    if (isAdminEmailAddr || existing.isAdmin) {
+      const tokens = issueAdminEmailTokens(cleanEmail);
+      return {
+        ok: true,
+        status: 200,
+        isNewAccount: false,
+        isAdmin: true,
+        isVip: true,
+        email: cleanEmail,
+        firstName: existing.firstName,
+        lastName: existing.lastName,
+        countryCode: existing.countryCode,
+        ...tokens,
+      };
+    }
+
+    const vipStatus = checkVipStatus(`email:${cleanEmail}`, null, null);
+    return {
+      ok: true,
+      status: 200,
+      isNewAccount: false,
+      isAdmin: false,
+      isVip: vipStatus.isVip,
+      email: cleanEmail,
+      firstName: existing.firstName,
+      lastName: existing.lastName,
+      countryCode: existing.countryCode,
+      emailToken: signEmailToken(cleanEmail, false),
+      vipToken:
+        vipStatus.isVip && vipStatus.expiresAtMs
+          ? signVipToken(`email:${cleanEmail}`, vipStatus.expiresAtMs)
+          : undefined,
+      expiresAtMs: vipStatus.expiresAtMs ?? undefined,
+    };
+  }
+
+  if (mode === 'login') {
+    return {
+      ok: false,
+      status: 404,
+      error: isAdminEmailAddr
+        ? 'Aucun mot de passe enregistré pour ce compte administrateur. Utilisez « Créer un compte » pour le configurer une première fois (ou connectez-vous avec Google).'
+        : 'Aucun compte trouvé pour cet e-mail. Sélectionnez « Créer un compte ».',
+    };
+  }
+
+  const record: EmailAccountRecord = {
+    email: cleanEmail,
+    firstName: firstName || (isAdminEmailAddr ? 'Moustapha' : ''),
+    lastName: lastName || (isAdminEmailAddr ? 'Diarra' : ''),
+    countryCode,
+    passwordHash: hashPasswordScrypt(password),
+    isAdmin: isAdminEmailAddr,
+    accepted18: true,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  };
+  store.emailAccounts[cleanEmail] = record;
+  saveStore(store);
+
+  if (isAdminEmailAddr) {
+    const tokens = issueAdminEmailTokens(cleanEmail);
+    return {
+      ok: true,
+      status: 200,
+      isNewAccount: true,
+      isAdmin: true,
+      isVip: true,
+      email: cleanEmail,
+      firstName: record.firstName,
+      lastName: record.lastName,
+      countryCode: record.countryCode,
+      ...tokens,
+    };
+  }
+
+  return {
+    ok: true,
+    status: 200,
+    isNewAccount: true,
+    isAdmin: false,
+    isVip: false,
+    email: cleanEmail,
+    firstName: record.firstName,
+    lastName: record.lastName,
+    countryCode: record.countryCode,
+    emailToken: signEmailToken(cleanEmail, false),
+  };
 }
 
 // Google x509 public certs verification for Firebase ID Tokens (no IAM needed)

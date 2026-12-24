@@ -73,7 +73,7 @@ import { NavigationBar } from './components/NavigationBar';
 import { NewsFeedView } from './components/NewsFeedView';
 import { OnboardingCarousel } from './components/OnboardingCarousel';
 import { PermissionsTermsGate } from './components/PermissionsTermsGate';
-import { PhoneAccountGate } from './components/PhoneAccountGate';
+import { PhoneAccountGate, type EmailAuthSubmitPayload } from './components/PhoneAccountGate';
 import { PlansView } from './components/PlansView';
 import { SettingsAdminView } from './components/SettingsAdminView';
 import { TechShowcaseSection } from './components/TechShowcaseSection';
@@ -597,6 +597,164 @@ export default function App() {
     }
   });
 
+  const [emailToken, setEmailToken] = useState<string | null>(null);
+  const [emailUser, setEmailUser] = useState<{
+    email: string;
+    firstName: string;
+    lastName: string;
+    countryCode: string;
+    isAdmin: boolean;
+    createdAt: number;
+  } | null>(() => {
+    try {
+      const raw = localStorage.getItem('radar_email_user');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as {
+        email?: unknown;
+        firstName?: unknown;
+        lastName?: unknown;
+        countryCode?: unknown;
+        isAdmin?: unknown;
+        createdAt?: unknown;
+      };
+      if (typeof parsed?.email === 'string' && parsed.email.includes('@')) {
+        return {
+          email: parsed.email.trim().toLowerCase(),
+          firstName: typeof parsed.firstName === 'string' ? parsed.firstName : '',
+          lastName: typeof parsed.lastName === 'string' ? parsed.lastName : '',
+          countryCode: typeof parsed.countryCode === 'string' ? parsed.countryCode : '+223',
+          isAdmin: Boolean(parsed.isAdmin),
+          createdAt: typeof parsed.createdAt === 'number' ? parsed.createdAt : Date.now(),
+        };
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  });
+
+  const handleEmailAuth = async (payload: EmailAuthSubmitPayload) => {
+    const res = await fetch('/api/auth/email-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await parseJsonSafe<{
+      ok?: boolean;
+      isAdmin?: boolean;
+      isVip?: boolean;
+      email?: string;
+      firstName?: string;
+      lastName?: string;
+      countryCode?: string;
+      adminToken?: string;
+      emailToken?: string;
+      vipToken?: string;
+      expiresAtMs?: number;
+      error?: string;
+    }>(res);
+
+    if (!res.ok) {
+      throw new Error(json?.error || 'Identifiants invalides.');
+    }
+
+    const isAdminAcc = Boolean(json?.isAdmin);
+    const account = {
+      email: String(json?.email || payload.email).trim().toLowerCase(),
+      firstName: String(json?.firstName || payload.firstName || ''),
+      lastName: String(json?.lastName || payload.lastName || ''),
+      countryCode: String(json?.countryCode || payload.countryCode || '+223'),
+      isAdmin: isAdminAcc,
+      createdAt: Date.now(),
+    };
+    setEmailUser(account);
+    try {
+      localStorage.setItem('radar_email_user', JSON.stringify(account));
+    } catch {}
+
+    setEmailToken(json?.emailToken ?? null);
+
+    if (json?.adminToken) {
+      setPhoneAdminToken(json.adminToken);
+      try {
+        localStorage.setItem(PHONE_ADMIN_TOKEN_STORAGE_KEY, json.adminToken);
+      } catch {}
+    } else {
+      setPhoneAdminToken(null);
+      try {
+        localStorage.removeItem(PHONE_ADMIN_TOKEN_STORAGE_KEY);
+      } catch {}
+    }
+
+    if (json?.vipToken) {
+      setVipToken(json.vipToken);
+      try {
+        localStorage.setItem(VIP_TOKEN_STORAGE_KEY, json.vipToken);
+      } catch {}
+    }
+
+    if (isAdminAcc || json?.isVip) {
+      setVipStatus((prev) => ({
+        ...prev,
+        isVip: true,
+        isAdmin: isAdminAcc,
+        email: account.email,
+        plan: 'vip_premium_30d',
+        expiresAtMs: json?.expiresAtMs ?? prev.expiresAtMs,
+        source: isAdminAcc ? 'admin' : prev.source,
+      }));
+    } else {
+      setVipStatus((prev) => ({
+        ...prev,
+        isVip: false,
+        isAdmin: false,
+        email: account.email,
+        plan: null,
+        expiresAtMs: null,
+        source: null,
+      }));
+    }
+
+    return true;
+  };
+
+  const handleGoogleLogin = async () => {
+    const signedUser = await signInWithGoogle();
+    if (!signedUser) {
+      throw new Error('Connexion Google annulée.');
+    }
+    const lowerEmail = (signedUser.email || '').trim().toLowerCase();
+    const isAdminAcc = Boolean(signedUser.emailVerified && isAdminEmail(lowerEmail));
+    const displayParts = (signedUser.displayName || '').trim().split(/\s+/);
+    const account = {
+      email: lowerEmail,
+      firstName: displayParts[0] || '',
+      lastName: displayParts.slice(1).join(' ') || '',
+      countryCode: '+223',
+      isAdmin: isAdminAcc,
+      createdAt: Date.now(),
+    };
+    setEmailUser(account);
+    try {
+      localStorage.setItem('radar_email_user', JSON.stringify(account));
+    } catch {}
+    try {
+      const idToken = await signedUser.getIdToken(true);
+      setAuthToken(idToken);
+    } catch {}
+    if (isAdminAcc) {
+      setVipStatus((prev) => ({
+        ...prev,
+        isVip: true,
+        isAdmin: true,
+        email: lowerEmail,
+        plan: 'vip_premium_30d',
+        source: 'admin',
+      }));
+    }
+    return true;
+  };
+
   const handlePhoneLogin = async (
     countryCode: string,
     phone: string,
@@ -715,6 +873,8 @@ export default function App() {
 
   const handlePhoneLogout = () => {
     setPhoneUser(null);
+    setEmailUser(null);
+    setEmailToken(null);
     setPhoneAdminToken(null);
     setPhoneToken(null);
     setVipToken(null);
@@ -725,10 +885,14 @@ export default function App() {
     setActiveTab('home');
     try {
       localStorage.removeItem('radar_phone_user');
+      localStorage.removeItem('radar_email_user');
       localStorage.removeItem(PHONE_ADMIN_TOKEN_STORAGE_KEY);
       localStorage.removeItem(PHONE_TOKEN_STORAGE_KEY);
       localStorage.removeItem(VIP_TOKEN_STORAGE_KEY);
     } catch {}
+    if (user) {
+      void signOutGoogle().catch(() => {});
+    }
     setVipStatus((prev) => ({
       ...prev,
       isVip: false,
@@ -746,6 +910,7 @@ export default function App() {
   const effectiveAuthToken = authToken || phoneAdminToken;
   const isAdmin = Boolean(
     (phoneUser?.isAdmin && (phoneAdminToken || phoneToken)) ||
+      (emailUser?.isAdmin && (phoneAdminToken || emailToken)) ||
       (user && user.emailVerified && isAdminEmail(user.email)) ||
       vipStatus.isAdmin
   );
@@ -1354,11 +1519,12 @@ export default function App() {
   ]);
 
   useEffect(() => {
-    if ((activeTab === 'plans' || activeTab === 'vip') && phoneUser) {
+    const hasAccount = Boolean(phoneUser || emailUser || user);
+    if ((activeTab === 'plans' || activeTab === 'vip') && hasAccount) {
       void refreshVipStatus();
       void fetchMyServerPayments();
     }
-    if (activeTab === 'plans' && phoneUser) {
+    if (activeTab === 'plans' && hasAccount) {
       void fetchVipDailyPack(false);
     } else if (activeTab === 'vip') {
       void fetchVipEliteDaily(Boolean(vipEliteData));
@@ -1370,7 +1536,13 @@ export default function App() {
       return () => window.clearInterval(timer);
     }
     return undefined;
-  }, [activeTab, phoneUser, refreshVipStatus, fetchMyServerPayments, fetchVipDailyPack, fetchVipHistory, fetchVipEliteDaily, fetchFreeDailyPicks]);
+  }, [activeTab, phoneUser, emailUser, user, refreshVipStatus, fetchMyServerPayments, fetchVipDailyPack, fetchVipHistory, fetchVipEliteDaily, fetchFreeDailyPicks]);
+
+  useEffect(() => {
+    if (user?.uid && user.emailVerified && isAdminEmail(user.email)) {
+      void fetchVipHistory(false, true);
+    }
+  }, [user, fetchVipHistory]);
 
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
@@ -2880,9 +3052,11 @@ export default function App() {
     );
   }
 
-  if (!phoneUser) {
+  if (!phoneUser && !emailUser && !user) {
     return (
       <PhoneAccountGate
+        onEmailAuth={handleEmailAuth}
+        onGoogleLogin={handleGoogleLogin}
         onPhoneLogin={handlePhoneLogin}
         onReplayOnboarding={() => setShowOnboarding(true)}
         theme={prefs.theme}
@@ -3791,6 +3965,7 @@ export default function App() {
         {activeTab === 'settings' && (
           <SettingsAdminView
             phoneUser={phoneUser}
+            emailUser={emailUser}
             onPhoneLogin={handlePhoneLogin}
             onPhoneLogout={handlePhoneLogout}
             user={user}
